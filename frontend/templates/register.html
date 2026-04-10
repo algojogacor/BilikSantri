@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-full flex flex-col items-center justify-center px-8 py-12 relative overflow-hidden" 
+     x-data="registerForm()" x-cloak>
+    
+    <!-- Organic background blobs -->
+    <div class="absolute top-0 left-0 w-60 h-60 bg-sage-100/30 organic-blob -ml-16 -mt-16 animate-float"></div>
+    <div class="absolute bottom-0 right-0 w-72 h-72 bg-sand-200/20 organic-blob -mr-20 -mb-20 animate-breathe"></div>
+
+    <div class="relative z-10 w-full max-w-md mx-auto flex flex-col items-center animate-fade-in-up">
+        
+        <!-- Logo -->
+        <div class="w-20 h-20 bg-gradient-to-br from-sage-300 to-sage-400 rounded-3xl shadow-glow flex items-center justify-center mb-8 animate-breathe">
+            <i class="ph-fill ph-user-plus text-4xl text-white drop-shadow-sm"></i>
+        </div>
+        
+        <!-- Welcome Text -->
+        <div class="text-center mb-10 w-full space-y-3">
+            <h1 class="text-3xl font-extrabold text-sage-800 tracking-tight">Buat Akun</h1>
+            <p class="text-sage-400 text-sm px-4 leading-loose">
+                Selamat datang di {{ app.name }}.<br>
+                Mulai perjalananmu dengan aman.
+            </p>
+        </div>
+
+        <!-- Register Form -->
+        <form class="w-full space-y-4" @submit.prevent="submitRegister">
+            
+            <!-- Nama Lengkap -->
+            <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="ph ph-identification-card text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
+                </div>
+                <input type="text" name="display_name"
+                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300" 
+                    placeholder="Nama Lengkap" required>
+            </div>
+
+            <!-- Username -->
+            <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="ph ph-user text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
+                </div>
+                <input type="text" name="username"
+                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300" 
+                    placeholder="NIS / NIP / Username" required>
+            </div>
+            
+            <!-- Password -->
+            <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="ph ph-lock-key text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
+                </div>
+                <input type="password" name="password"
+                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300" 
+                    placeholder="Kata Sandi (Min. 6 Karakter)" minlength="6" required>
+            </div>
+
+            <!-- Role Selector -->
+            <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="ph ph-users text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
+                </div>
+                <select name="role"
+                    class="block w-full pl-11 pr-10 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-600 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 appearance-none" 
+                    required>
+                    <option value="santri">Saya Santri</option>
+                    <option value="bk">Saya Guru BK</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                    <i class="ph ph-caret-down text-sage-300"></i>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="pt-2">
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 shadow-soft hover:shadow-float active:scale-[0.98] flex justify-center items-center gap-2"
+                        x-bind:class="{ 'opacity-70 cursor-not-allowed': isLoading }"
+                        x-bind:disabled="isLoading">
+                    <span x-show="!isLoading" class="flex items-center gap-2"><i class="ph-fill ph-leaf"></i> Daftar Sekarang</span>
+                    <span x-show="isLoading" class="flex items-center gap-2"><i class="ph ph-spinner animate-spin"></i> Memproses...</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Error -->
+        <div x-show="errorMsg" x-transition.opacity
+             class="mt-4 w-full bg-sand-100/60 text-sage-600 text-xs text-center py-3 px-4 rounded-2xl border border-sand-200/30 animate-fade-in">
+            <span x-text="errorMsg"></span>
+        </div>
+        
+        <!-- Login Link -->
+        <div class="mt-10 text-center border-t border-sage-100/40 pt-6 w-full">
+            <p class="text-sm text-sage-400">Sudah punya akun? 
+                <a href="/login" class="text-sage-600 hover:text-sage-700 font-bold transition-colors duration-300">Masuk di sini</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('registerForm', () => ({
+        isLoading: false,
+        errorMsg: '',
+        async submitRegister(e) {
+            this.isLoading = true;
+            this.errorMsg = '';
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        display_name: e.target.display_name.value,
+                        username: e.target.username.value,
+                        password: e.target.password.value,
+                        role: e.target.role.value
+                    })
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    alert(data.detail || "Pendaftaran sukses! Silakan login.");
+                    window.location.href = '/login';
+                } else {
+                    this.errorMsg = data.detail || 'Terjadi kesalahan saat pendaftaran.';
+                }
+            } catch(err) {
+                this.errorMsg = 'Gagal terhubung ke server.';
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    }));
+});
+</script>
+{% endblock %}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{ app.name }}</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans — warm, modern, non-robotic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50:  '#f4f7f4',
+                            100: '#e6ede6',
+                            200: '#d0ddd0',
+                            300: '#adc4ad',
+                            400: '#8ca68c',
+                            500: '#6d8b6d',
+                            600: '#577057',
+                            700: '#475a47',
+                            800: '#3b4a3b',
+                            900: '#323e32',
+                        },
+                        sand: {
+                            50:  '#fdfcfa',
+                            100: '#faf7f2',
+                            200: '#f4ede2',
+                            300: '#ebe0ce',
+                            400: '#ddd0b5',
+                            500: '#c4b494',
+                        },
+                        cream:   '#FAFAF7',
+                        warmwhite: '#FEFDFB',
+                        lilac: {
+                            50: '#f8f6fb',
+                            100: '#ete9f5',
+                            200: '#ddd3eb',
+                            300: '#c4b3db',
+                            400: '#a98dc5',
+                        },
+                        babyblue: {
+                            50:  '#f0f7fc',
+                            100: '#e1eff9',
+                            200: '#c3dff3',
+                            300: '#93c7e8',
+                        },
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 16px -2px rgba(140, 166, 140, 0.08)',
+                        'float': '0 8px 30px -8px rgba(140, 166, 140, 0.12)',
+                        'glow': '0 0 20px -4px rgba(140, 166, 140, 0.15)',
+                        'inner-soft': 'inset 0 2px 4px 0 rgba(140, 166, 140, 0.04)',
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                        'fade-in-down': 'fadeInDown 0.4s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'breathe': 'breathe 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeInDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scaleIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(100%)' },
+                            '100%': { transform: 'translateY(0)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '0.6' },
+                            '50%': { opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        breathe: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.03)' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.x/dist/cdn.min.js"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* ── Base Feel ── */
+        body {
+            background-color: #FAFAF7;
+            color: #3b4a3b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ── Scrollbar — invisible for clean feel ── */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* ── Custom scrollbar for content areas ── */
+        .calm-scrollbar::-webkit-scrollbar { width: 4px; }
+        .calm-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .calm-scrollbar::-webkit-scrollbar-thumb { background: #d0ddd0; border-radius: 100px; }
+        
+        /* ── HTMX Loading ── */
+        .htmx-indicator { opacity: 0; transition: opacity 300ms ease-in; }
+        .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+        
+        /* ── Selection ── */
+        ::selection { background: #d0ddd0; color: #323e32; }
+        
+        /* ── Organic shape decorators ── */
+        .organic-blob {
+            border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+            animation: morph 8s ease-in-out infinite;
+        }
+        @keyframes morph {
+            0%, 100% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+            25% { border-radius: 58% 42% 30% 70% / 55% 45% 55% 45%; }
+            50% { border-radius: 50% 50% 60% 40% / 40% 60% 40% 60%; }
+            75% { border-radius: 40% 60% 50% 50% / 60% 40% 60% 40%; }
+        }
+
+        /* ── Smooth page transitions ── */
+        [x-cloak] { display: none !important; }
+        
+        /* ── Safe area spacing for mobile ── */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0.5rem); }
+        .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    </style>
+
+    <script>
+        // Ensure fetch always carries cookies for API calls
+        const originalFetch = window.fetch;
+        window.fetch = async function(resource, config) {
+            config = config || {};
+            if (typeof resource === 'string' && resource.startsWith('/api')) {
+                config.credentials = config.credentials || 'same-origin';
+            }
+            return originalFetch(resource, config);
+        };
+    </script>
+</head>
+<body class="antialiased min-h-screen flex justify-center bg-[#FAFAF7] md:bg-sage-50/30 overflow-x-hidden">
+
+    <!-- App Shell — Mobile-first, scales to desktop -->
+    <div class="w-full md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-warmwhite min-h-screen shadow-float relative flex flex-col overflow-hidden md:rounded-4xl md:my-6 md:h-[94vh] md:min-h-0 md:border md:border-sage-100/40">
+        
+        <!-- Header Slot -->
+        {% block header %}{% endblock %}
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto no-scrollbar scroll-smooth relative" id="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Bottom Navigation Slot -->
+        {% block bottom_nav %}{% endblock %}
+        
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+</body>
+</html>

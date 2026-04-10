@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app.name }} — {{ app.tagline }}</title>
+    <meta name="description" content="{{ app.name }}: {{ app.tagline }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '{{ app.primary_color }}',
+                        accent: '{{ app.accent_color }}',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary: {{ app.primary_color }};
+            --accent: {{ app.accent_color }};
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-950 text-white flex items-center justify-center p-4">
+    <div class="text-center max-w-lg">
+        <!-- Logo placeholder -->
+        <div class="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center text-4xl"
+             style="background: linear-gradient(135deg, {{ app.primary_color }}, {{ app.accent_color }})">
+            🕌
+        </div>
+
+        <h1 class="text-4xl font-bold mb-2">{{ app.name }}</h1>
+        <p class="text-slate-400 text-lg mb-8">{{ app.tagline }}</p>
+
+        <!-- Status badge -->
+        <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 
+                    text-emerald-400 px-4 py-2 rounded-full text-sm mb-8">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Server berjalan dengan baik ✅
+        </div>
+
+        <p class="text-slate-500 text-sm">
+            Phase 1 MVP sedang dibangun.<br>
+            Grup 2 berikutnya: Database & Migrasi
+        </p>
+    </div>
+</body>
+</html>

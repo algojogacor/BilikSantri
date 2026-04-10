@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md flex items-center gap-4">
+    <button onclick="history.back()" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <h2 class="text-xl font-bold text-sage-800">Check-in Harian</h2>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-8 flex flex-col items-center" x-data="checkinForm()">
+    
+    <!-- Header Illustration -->
+    <div class="relative mb-10 animate-fade-in">
+        <div class="w-24 h-24 bg-gradient-to-br from-sage-200 to-sage-300 organic-blob flex items-center justify-center animate-breathe">
+            <i class="ph-fill ph-heart text-4xl text-white drop-shadow-sm"></i>
+        </div>
+        <div class="absolute -right-3 -top-2 w-8 h-8 bg-sand-200/60 rounded-full animate-float"></div>
+        <div class="absolute -left-4 bottom-0 w-6 h-6 bg-babyblue-100 rounded-full animate-float" style="animation-delay: 1s"></div>
+    </div>
+
+    <div class="text-center mb-10 animate-fade-in-up">
+        <h3 class="text-2xl font-extrabold text-sage-800 mb-3 leading-tight">Bagaimana perasaanmu<br>hari ini?</h3>
+        <p class="text-sm text-sage-400 leading-loose">Tidak ada jawaban yang salah. Pilihlah yang paling sesuai.</p>
+    </div>
+
+    <form @submit.prevent="submitCheckin" class="w-full space-y-8 animate-fade-in-up" style="animation-delay: 0.15s">
+        
+        <!-- Mood Selector -->
+        <div class="flex justify-between items-center bg-white/80 p-5 rounded-3xl shadow-soft border border-sage-100/30">
+            <template x-for="(emoji, index) in emojis" :key="index">
+                <button type="button" 
+                        @click="score = index + 1"
+                        :class="score === index + 1 
+                            ? 'scale-125 bg-sage-100 shadow-glow ring-2 ring-sage-300/30' 
+                            : 'hover:scale-110 opacity-50 grayscale hover:grayscale-0 hover:opacity-80'"
+                        class="w-14 h-14 flex items-center justify-center rounded-2xl text-3xl transition-all duration-500 cursor-pointer">
+                    <span x-text="emoji"></span>
+                </button>
+            </template>
+        </div>
+        
+        <!-- Mood Label -->
+        <div class="text-center">
+            <span class="text-sm font-semibold px-4 py-2 rounded-full transition-all duration-300"
+                  :class="score ? 'bg-sage-100/60 text-sage-600' : 'text-sage-300'"
+                  x-text="score ? moodText[score-1] : 'Pilih salah satu'"></span>
+        </div>
+
+        <!-- Optional Note -->
+        <div class="space-y-3">
+            <label class="block text-sm font-semibold text-sage-600 px-1">Ceritakan lebih lanjut <span class="font-normal text-sage-300">(opsional)</span></label>
+            <textarea x-model="note" 
+                      maxlength="200"
+                      class="w-full bg-white/80 border border-sage-100/30 rounded-3xl p-5 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white shadow-inner-soft resize-none h-32 leading-relaxed transition-all duration-300" 
+                      placeholder="Ada yang ingin diceritakan hari ini? Kamu aman di sini..."></textarea>
+            <p class="text-[11px] text-right text-sage-300 px-2"><span x-text="note.length"></span>/200</p>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" 
+                class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 shadow-soft hover:shadow-float active:scale-[0.98] flex justify-center items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                :disabled="!score || isSubmitting">
+            <span x-show="!isSubmitting" class="flex items-center gap-2"><i class="ph-fill ph-leaf"></i> Simpan Check-in</span>
+            <span x-show="isSubmitting" class="flex items-center gap-2"><i class="ph ph-spinner animate-spin"></i> Memproses...</span>
+        </button>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('checkinForm', () => ({
+        emojis: ['😢', '😔', '😐', '🙂', '😄'],
+        moodText: ['Sangat Sedih', 'Sedih', 'Biasa Saja', 'Senang', 'Sangat Senang'],
+        score: null,
+        note: '',
+        isSubmitting: false,
+        
+        async submitCheckin() {
+            if(!this.score) return;
+            this.isSubmitting = true;
+            
+            try {
+                const res = await fetch('/api/mood/checkin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        score: this.score,
+                        note: this.note.trim() === '' ? null : this.note
+                    })
+                });
+                
+                if(res.ok) {
+                    alert('Alhamdulillah, check-in berhasil disimpan 🌿');
+                    window.location.href = '/dashboard';
+                } else {
+                    const data = await res.json();
+                    alert(data.detail || 'Terjadi kesalahan.');
+                }
+            } catch(e) {
+                alert('Gagal terhubung ke server.');
+            } finally {
+                this.isSubmitting = false;
+            }
+        }
+    }))
+})
+</script>
+{% endblock %}

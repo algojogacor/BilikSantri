@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-full flex flex-col items-center justify-center px-8 py-12 relative overflow-hidden" 
+     x-data="loginForm()" x-cloak>
+    
+    <!-- Organic background blobs -->
+    <div class="absolute top-0 right-0 w-72 h-72 bg-sage-100/40 organic-blob -mr-20 -mt-20 animate-float"></div>
+    <div class="absolute bottom-0 left-0 w-56 h-56 bg-sand-200/30 organic-blob -ml-16 -mb-16 animate-breathe"></div>
+    <div class="absolute top-1/2 right-0 w-32 h-32 bg-babyblue-100/20 organic-blob mr-4 animate-float" style="animation-delay: 2s"></div>
+
+    <!-- Content Card -->
+    <div class="relative z-10 w-full max-w-md mx-auto flex flex-col items-center animate-fade-in-up">
+        
+        <!-- Logo Icon -->
+        <div class="w-20 h-20 bg-gradient-to-br from-sage-300 to-sage-400 rounded-3xl shadow-glow flex items-center justify-center mb-8 animate-breathe">
+            <i class="ph-fill ph-leaf text-4xl text-white drop-shadow-sm"></i>
+        </div>
+        
+        <!-- Welcome Text -->
+        <div class="text-center mb-10 w-full space-y-3">
+            <h1 class="text-3xl font-extrabold text-sage-800 tracking-tight">{{ app.name }}</h1>
+            <p class="text-sage-500 text-sm px-4 leading-loose">
+                Ruang aman untuk bercerita.<br>
+                Privasimu terjaga sepenuhnya.
+            </p>
+        </div>
+
+        <!-- Login Form -->
+        <form class="w-full space-y-5" @submit.prevent="submitLogin">
+            <div class="space-y-4">
+                <!-- Username -->
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="ph ph-user text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        name="username"
+                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft" 
+                        placeholder="NIS / Username"
+                        required
+                    >
+                </div>
+                
+                <!-- Password -->
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="ph ph-lock-key text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
+                    </div>
+                    <input 
+                        type="password" 
+                        name="password"
+                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft" 
+                        placeholder="Kata Sandi"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- Consent -->
+            <div class="bg-sage-50/50 p-4 rounded-2xl border border-sage-100/30">
+                <p class="text-xs text-sage-600/70 text-center leading-loose">
+                    🍃 Dengan masuk, kamu setuju bahwa percakapan dianonimkan untuk menjaga privasi. 
+                    Keamanan mentalmu adalah prioritas kami.
+                </p>
+            </div>
+
+            <!-- Submit -->
+            <button 
+                type="submit" 
+                class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 shadow-soft hover:shadow-float active:scale-[0.98] flex justify-center items-center gap-2"
+                x-bind:class="{ 'opacity-70 cursor-not-allowed': isLoading }"
+                x-bind:disabled="isLoading"
+            >
+                <span x-show="!isLoading">Masuk Sekarang</span>
+                <span x-show="isLoading" class="flex items-center gap-2">
+                    <i class="ph ph-spinner animate-spin"></i> Memproses...
+                </span>
+            </button>
+        </form>
+
+        <!-- Error message -->
+        <div x-show="errorMsg" x-transition.opacity
+             class="mt-4 w-full bg-red-50/80 text-red-600/80 text-xs text-center py-3 px-4 rounded-2xl border border-red-100/50 animate-fade-in">
+            <span x-text="errorMsg"></span>
+        </div>
+        
+        <!-- Footer Links -->
+        <div class="mt-12 text-center border-t border-sage-100/40 pt-6 w-full space-y-3">
+            <p class="text-sm text-sage-400">Belum punya akun? 
+                <a href="/register" class="text-sage-600 hover:text-sage-700 font-bold transition-colors duration-300">Daftar di sini</a>
+            </p>
+            <a href="#" class="block text-xs text-sage-300 hover:text-sage-500 transition-colors duration-300 font-medium">Butuh Bantuan Login?</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('loginForm', () => ({
+        isLoading: false,
+        errorMsg: '',
+        async submitLogin(e) {
+            this.isLoading = true;
+            this.errorMsg = '';
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: e.target.username.value,
+                        password: e.target.password.value
+                    })
+                });
+                
+                if(res.ok) {
+                    window.location.href = '/dashboard';
+                } else {
+                    const data = await res.json();
+                    this.errorMsg = data.detail || 'NIS/Username atau kata sandi salah.';
+                }
+            } catch(err) {
+                this.errorMsg = 'Gagal terhubung ke server.';
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    }));
+});
+</script>
+{% endblock %}

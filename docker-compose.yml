@@ -1,0 +1,35 @@
+# ════════════════════════════════════════════════════════════════════════════
+# BilikSantri — Docker Compose
+# Turso adalah cloud DB — tidak perlu container DB lokal
+# ════════════════════════════════════════════════════════════════════════════
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: bilsantri-app
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    volumes:
+      # Mount static assets supaya bisa diganti tanpa rebuild
+      - ./frontend/static/assets:/app/frontend/static/assets:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ─── Development Override ─────────────────────────────────────────────────────
+# Untuk development, jalankan dengan:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up

@@ -1,0 +1,16 @@
+# ════════════════════════════════════════════════════════════════════════════
+# BilikSantri — Docker Compose Override untuk Development
+# Jalankan: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# ════════════════════════════════════════════════════════════════════════════
+
+services:
+  app:
+    # Development: jalankan uvicorn dengan --reload
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - DEBUG=true
+    volumes:
+      # Hot-reload: mount source code langsung
+      - ./backend:/app/backend
+      - ./frontend:/app/frontend
+      - ./migrations:/app/migrations

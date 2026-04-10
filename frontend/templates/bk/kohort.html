@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4 animate-fade-in-down">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-xl font-extrabold text-sage-800">Data Kohort</h2>
+        <p class="text-xs text-sage-400 mt-0.5">Analisis tren mood & kondisi santri</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-5 space-y-5 pb-8" x-data="kohortData()" x-init="fetchKohort">
+
+    <!-- KPI Summary -->
+    <div class="grid grid-cols-2 gap-3 animate-fade-in-up">
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="w-9 h-9 rounded-xl bg-sage-50 text-sage-400 flex items-center justify-center mb-3">
+                <i class="ph-fill ph-users text-lg"></i>
+            </div>
+            <h4 class="text-2xl font-extrabold text-sage-800" x-text="summary.total_santri || '—'"></h4>
+            <p class="text-[11px] text-sage-400 mt-1">Total Santri</p>
+        </div>
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="w-9 h-9 rounded-xl bg-babyblue-50 text-babyblue-300 flex items-center justify-center mb-3">
+                <i class="ph-fill ph-chats text-lg"></i>
+            </div>
+            <h4 class="text-2xl font-extrabold text-sage-800" x-text="summary.total_sessions || '—'"></h4>
+            <p class="text-[11px] text-sage-400 mt-1">Total Sesi</p>
+        </div>
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="w-9 h-9 rounded-xl bg-sand-100 text-sand-400 flex items-center justify-center mb-3">
+                <i class="ph-fill ph-warning-circle text-lg"></i>
+            </div>
+            <h4 class="text-2xl font-extrabold text-sage-800" x-text="summary.active_sessions || '—'"></h4>
+            <p class="text-[11px] text-sage-400 mt-1">Sesi Aktif</p>
+        </div>
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-400 flex items-center justify-center mb-3">
+                <i class="ph-fill ph-check-circle text-lg"></i>
+            </div>
+            <h4 class="text-2xl font-extrabold text-sage-800" x-text="summary.closed_sessions || '—'"></h4>
+            <p class="text-[11px] text-sage-400 mt-1">Tertangani</p>
+        </div>
+    </div>
+
+    <!-- Mood Distribution -->
+    <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft animate-fade-in-up" style="animation-delay: 0.1s">
+        <h4 class="font-bold text-sage-700 mb-5 flex items-center gap-2">
+            <i class="ph-fill ph-smiley text-sage-400"></i>
+            Distribusi Mood Check-in
+        </h4>
+        <div x-show="!loading && moodStats.length > 0" class="space-y-4">
+            <template x-for="mood in moodStats" :key="mood.mood_score">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl w-8 text-center flex-shrink-0" x-text="moodEmoji(mood.mood_score)"></span>
+                    <div class="flex-1 bg-sage-50 rounded-full h-3 overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-700 ease-out"
+                             :style="`width: ${moodPercent(mood.count)}%`"
+                             :class="moodColor(mood.mood_score)"></div>
+                    </div>
+                    <span class="text-xs font-bold text-sage-500 w-10 text-right flex-shrink-0" x-text="mood.count + 'x'"></span>
+                </div>
+            </template>
+        </div>
+        <div x-show="loading" class="text-center py-8 text-sage-300 text-sm animate-pulse-soft">Memuat data...</div>
+        <div x-show="!loading && moodStats.length === 0" class="text-center py-8 text-sage-300 text-sm">
+            Belum ada data mood check-in.
+        </div>
+    </div>
+
+    <!-- Recent Sessions -->
+    <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft animate-fade-in-up" style="animation-delay: 0.2s">
+        <h4 class="font-bold text-sage-700 mb-5 flex items-center gap-2">
+            <i class="ph-fill ph-clock-counter-clockwise text-sage-400"></i>
+            Sesi Terbaru
+        </h4>
+        <div class="space-y-1" x-show="recentSessions.length > 0">
+            <template x-for="s in recentSessions" :key="s.session_id">
+                <div class="flex items-center gap-3 py-3 border-b border-sage-50 last:border-0 cursor-pointer hover:bg-sage-50/50 rounded-2xl px-2 -mx-2 transition-all duration-300"
+                     @click="window.location.href='/bk/inbox/' + s.session_id">
+                    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm flex-shrink-0"
+                         :class="s.session_type === 'ai' ? 'bg-babyblue-50 text-babyblue-300' : 'bg-sage-100 text-sage-400'">
+                        <i class="ph-fill" :class="s.session_type === 'ai' ? 'ph-robot' : 'ph-chats-circle'"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-sage-700 truncate" x-text="s.anonymous_alias"></p>
+                        <p class="text-[10px] text-sage-300 mt-0.5" x-text="formatDate(s.created_at)"></p>
+                    </div>
+                    <span class="text-[9px] font-bold uppercase px-2 py-1 rounded-full flex-shrink-0"
+                          :class="s.status === 'active' ? 'bg-sand-100 text-sand-400' : 'bg-sage-50 text-sage-300'"
+                          x-text="s.status === 'active' ? 'Aktif' : 'Selesai'"></span>
+                </div>
+            </template>
+        </div>
+        <div x-show="!loading && recentSessions.length === 0" class="text-center py-6 text-sage-300 text-sm">
+            Belum ada sesi.
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('kohortData', () => ({
+        loading: true,
+        summary: {},
+        moodStats: [],
+        recentSessions: [],
+        totalMoodCount: 0,
+
+        async fetchKohort() {
+            this.loading = true;
+            try {
+                const res = await fetch('/api/bk/kohort');
+                if (res.ok) {
+                    const data = await res.json();
+                    this.summary = data.summary;
+                    this.moodStats = data.mood_stats;
+                    this.recentSessions = data.recent_sessions;
+                    this.totalMoodCount = this.moodStats.reduce((a, m) => a + m.count, 0);
+                }
+            } catch(e) {}
+            this.loading = false;
+        },
+
+        moodPercent(count) {
+            if (!this.totalMoodCount) return 0;
+            return Math.round((count / this.totalMoodCount) * 100);
+        },
+        moodEmoji(score) {
+            return {1:'😔', 2:'😕', 3:'😐', 4:'🙂', 5:'😄'}[score] || '❓';
+        },
+        moodColor(score) {
+            return {1:'bg-sand-300', 2:'bg-sand-200', 3:'bg-babyblue-200', 4:'bg-sage-300', 5:'bg-sage-400'}[score] || 'bg-sage-200';
+        },
+        formatDate(iso) {
+            if(!iso) return '';
+            return new Date(iso).toLocaleDateString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+        }
+    }));
+});
+</script>
+{% endblock %}

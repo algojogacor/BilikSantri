@@ -1,0 +1,41 @@
+# ─── Environment & Secrets ────────────────────────────────────────────────────
+.env
+*.key
+*.pem
+*.p12
+
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+.venv
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ─── IDE ──────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─── Testing & Coverage ───────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# ─── Docker ───────────────────────────────────────────────────────────────────
+# (docker-compose.yml dan Dockerfile sengaja tidak di-ignore — bagian dari repo)
+
+# ─── Assets besar (diganti untuk white-label) ────────────────────────────────
+# frontend/static/assets/logo.png  <-- jangan di-ignore, biarkan masuk repo

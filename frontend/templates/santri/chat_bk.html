@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3 animate-fade-in-down">
+    <div class="flex items-center gap-3">
+        <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300">
+            <i class="ph ph-arrow-left text-xl"></i>
+        </button>
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sage-200 to-sage-300 text-white flex items-center justify-center">
+                <i class="ph-fill ph-chats-circle text-xl"></i>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-sage-800 leading-tight">Konselor BK</h2>
+                <div class="flex items-center gap-1.5" x-data="{ wsStatus: 'connecting' }">
+                    <div class="w-1.5 h-1.5 rounded-full animate-pulse-soft" :class="wsStatus === 'connected' ? 'bg-sage-400' : 'bg-sand-400'"></div>
+                    <p class="text-[10px] text-sage-400 font-medium" x-text="wsStatus === 'connected' ? 'Tersambung' : 'Menyambungkan...'"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 pb-24 flex flex-col gap-4" id="ws-chat-container">
+    <div class="text-center mb-2 px-4 animate-fade-in">
+        <span class="text-[11px] bg-sage-50 text-sage-400 py-2.5 px-5 rounded-3xl font-medium leading-loose inline-block">
+            Percakapan langsung dengan Guru BK.<br>Segala interaksi bersifat anonim & aman 🍃
+        </span>
+    </div>
+</div>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20">
+    <!-- Reveal Identity -->
+    <div class="flex justify-between items-center mb-2.5 px-1">
+        <button onclick="revealIdentity()" class="text-[10px] bg-lilac-50 text-lilac-400 px-3 py-1.5 rounded-full font-semibold hover:bg-lilac-100 transition-all duration-300 flex items-center gap-1.5 shadow-sm">
+            <i class="ph-fill ph-lock-key-open text-xs"></i> Izinkan BK Lihat Namaku
+        </button>
+    </div>
+
+    <form id="bk-chat-form" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
+        <input type="text" id="ws-input" 
+               class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" 
+               placeholder="Ketik pesan..." required autocomplete="off">
+        <button type="submit" 
+                class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 shadow-sm active:scale-95">
+            <i class="ph-fill ph-paper-plane-right"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+let ws = null;
+let currentSessionId = null;
+
+async function initBKChat() {
+    alert("Fitur WebSocket segera dikonfigurasi.");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const container = document.getElementById("ws-chat-container");
+    container.innerHTML += `
+        <div class="flex w-full justify-end animate-fade-in-up">
+            <div class="max-w-[80%] rounded-3xl rounded-br-lg px-5 py-3.5 shadow-sm text-sm bg-gradient-to-br from-sage-400 to-sage-500 text-white leading-relaxed">
+                 <p>Assalamualaikum Pak / Bu, saya mau curhat.</p>
+            </div>
+        </div>
+        <div class="flex w-full justify-start animate-fade-in-up" style="animation-delay: 0.15s">
+            <div class="max-w-[80%] rounded-3xl rounded-bl-lg px-5 py-3.5 shadow-sm text-sm bg-white/90 text-sage-700 border border-sage-100/30 leading-relaxed">
+                 <p>Waalaikumsalam, silakan. Kamu aman di sini 🍃</p>
+            </div>
+        </div>
+    `;
+});
+
+async function revealIdentity() {
+    if(confirm("Apakah kamu yakin ingin mengungkap identitas aslimu ke Guru BK untuk sesi ini?")) {
+        alert("Identitas telah diungkap.");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("bk-chat-form");
+    const input = document.getElementById("ws-input");
+    const container = document.getElementById("ws-chat-container");
+
+    if (form) {
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const text = input.value.trim();
+            if(!text) return;
+            container.innerHTML += `
+                <div class="flex w-full justify-end animate-fade-in-up">
+                    <div class="max-w-[80%] rounded-3xl rounded-br-lg px-5 py-3.5 shadow-sm text-sm bg-gradient-to-br from-sage-400 to-sage-500 text-white leading-relaxed">
+                         <p>${text}</p>
+                         <span class="text-[9px] text-sage-100/70 mt-1.5 block text-right">Baru saja</span>
+                    </div>
+                </div>
+            `;
+            input.value = "";
+            container.scrollIntoView({ behavior: "smooth", block: "end" });
+        });
+    }
+});
+</script>
+{% endblock %}

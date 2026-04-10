@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center gap-3 animate-fade-in-down">
+    <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-babyblue-100 to-babyblue-200 text-babyblue-300 flex items-center justify-center animate-breathe">
+            <i class="ph-fill ph-robot text-xl"></i>
+        </div>
+        <div>
+            <h2 class="text-sm font-bold text-sage-800 leading-tight">Bilik Curhat AI</h2>
+            <p class="text-[11px] text-sage-400 font-medium">Teman Virtual Islami ✨</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 pb-24 flex flex-col gap-4" x-data="aiChat()" x-init="initChat" @send-ai-msg.window="sendMessage($event.detail)">
+    
+    <div class="text-center mb-2 animate-fade-in">
+        <span class="text-[11px] bg-sage-50 text-sage-400 py-1.5 px-4 rounded-full font-medium">Sesi dimulai: Hari Ini</span>
+    </div>
+
+    <!-- Chat Bubbles -->
+    <template x-for="msg in messages" :key="msg.id">
+        <div class="flex w-full animate-fade-in-up" :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
+            <div class="max-w-[80%] px-5 py-3.5 shadow-sm text-sm leading-relaxed"
+                 :class="msg.sender === 'user' 
+                     ? 'bg-gradient-to-br from-sage-400 to-sage-500 text-white rounded-3xl rounded-br-lg' 
+                     : 'bg-white/90 text-sage-700 border border-sage-100/30 rounded-3xl rounded-bl-lg'">
+                 <p class="whitespace-pre-wrap" x-text="msg.content"></p>
+                 <span class="text-[10px] block mt-2 opacity-60 text-right" 
+                       :class="msg.sender === 'user' ? 'text-sage-100' : 'text-sage-300'"
+                       x-text="formatTime(msg.created_at)"></span>
+            </div>
+        </div>
+    </template>
+
+    <!-- Typing Indicator -->
+    <div x-show="isTyping" x-transition.opacity class="flex w-full justify-start">
+         <div class="bg-white/90 border border-sage-100/30 rounded-3xl rounded-bl-lg px-5 py-4 shadow-sm flex gap-1.5 items-center">
+            <div class="w-2 h-2 bg-sage-300 rounded-full animate-bounce"></div>
+            <div class="w-2 h-2 bg-sage-300 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
+            <div class="w-2 h-2 bg-sage-300 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
+         </div>
+    </div>
+
+    <div id="chat-anchor"></div>
+</div>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20" x-data="{ localTextInput: '' }">
+    <form @submit.prevent="$dispatch('send-ai-msg', localTextInput); localTextInput=''" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
+        <input type="text" x-model="localTextInput" 
+               class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" 
+               placeholder="Ketik curhatanmu di sini..." required>
+        <button type="submit" 
+                class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 shadow-sm disabled:opacity-40 active:scale-95"
+                :disabled="!localTextInput.trim()">
+            <i class="ph-fill ph-paper-plane-right"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('aiChat', () => ({
+        sessionId: null,
+        messages: [],
+        inputText: '',
+        isTyping: false,
+
+        async initChat() {
+            try {
+                const res = await fetch('/api/chat/session', { method: 'POST' });
+                if(res.ok) {
+                    const data = await res.json();
+                    this.sessionId = data.id;
+                    this.messages = data.messages;
+                    this.scrollToBottom();
+                } else if(res.status === 428) {
+                    alert("Yuk isi check-in harian dulu ya 🌿");
+                    window.location.href = '/santri/checkin';
+                }
+            } catch(e) {}
+        },
+
+        async sendMessage(textInput) {
+            if(!textInput || !textInput.trim() || this.isTyping) return;
+            
+            const message = textInput.trim();
+            const tempId = Date.now().toString();
+            this.messages.push({
+                id: tempId, sender: 'user', content: message, created_at: new Date().toISOString()
+            });
+            
+            this.isTyping = true;
+            this.scrollToBottom();
+
+            try {
+                const res = await fetch(`/api/chat/session/${this.sessionId}/message`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ content: message })
+                });
+                if(res.ok) {
+                    const data = await res.json();
+                    this.messages.push({
+                        id: data.ai_msg_id, sender: 'ai', content: data.reply, created_at: new Date().toISOString()
+                    });
+                }
+            } catch(e) {
+                alert('Gagal mengirim pesan.');
+            } finally {
+                this.isTyping = false;
+                this.scrollToBottom();
+            }
+        },
+
+        scrollToBottom() {
+            setTimeout(() => {
+                const anchor = document.getElementById('chat-anchor');
+                if(anchor) anchor.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        },
+
+        formatTime(isoStr) {
+            if(!isoStr) return '';
+            return new Date(isoStr).toLocaleTimeString('id-ID', { hour: '2-digit', minute:'2-digit' });
+        }
+    }))
+})
+</script>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-5 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20">
+    <div class="flex items-center gap-4 mb-5 animate-fade-in-down">
+        <button onclick="history.back()" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300">
+            <i class="ph ph-arrow-left text-xl"></i>
+        </button>
+        <div>
+            <h2 class="text-xl font-extrabold text-sage-800">Inbox Kasus</h2>
+            <p class="text-xs text-sage-400 mt-0.5">Percakapan & eskalasi santri</p>
+        </div>
+    </div>
+    <!-- Filter Tabs -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" x-data x-init="$el.closest('[x-data]') || null">
+        <button @click="$dispatch('set-tab', 'all')" 
+                :class="$store && $store.inboxTab === 'all' ? 'bg-sage-700 text-white shadow-soft' : 'bg-white/80 border border-sage-100/30 text-sage-500'"
+                class="whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300">Semua Sesi</button>
+        <button @click="$dispatch('set-tab', 'active')"
+                :class="$store && $store.inboxTab === 'active' ? 'bg-sage-700 text-white shadow-soft' : 'bg-white/80 border border-sage-100/30 text-sage-500'"
+                class="whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300">Membutuhkan Perhatian</button>
+        <button @click="$dispatch('set-tab', 'closed')"
+                :class="$store && $store.inboxTab === 'closed' ? 'bg-sage-700 text-white shadow-soft' : 'bg-white/80 border border-sage-100/30 text-sage-500'"
+                class="whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300">Terselesaikan</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-4 pb-8" x-data="inboxList()" x-init="fetchInbox" @set-tab.window="activeTab = $event.detail; fetchInbox()">
+
+    <!-- Loading State -->
+    <div x-show="loading" class="flex flex-col items-center justify-center py-20 animate-fade-in">
+        <div class="w-14 h-14 rounded-full bg-sage-50 flex items-center justify-center mb-4 animate-breathe">
+            <i class="ph ph-leaf text-sage-300 text-2xl animate-pulse-soft"></i>
+        </div>
+        <p class="text-sm text-sage-300 font-medium">Memuat data...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div x-show="!loading && filteredItems.length === 0" class="flex flex-col items-center justify-center py-20 animate-fade-in">
+        <div class="w-16 h-16 rounded-3xl bg-sage-50 flex items-center justify-center mb-4">
+            <i class="ph ph-tray text-sage-300 text-3xl"></i>
+        </div>
+        <p class="text-sm font-semibold text-sage-500">Inbox bersih</p>
+        <p class="text-xs text-sage-300 mt-1">Tidak ada kasus untuk ditampilkan.</p>
+    </div>
+
+    <!-- Case Cards -->
+    <div class="space-y-3">
+        <template x-for="item in filteredItems" :key="item.session_id">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft hover:shadow-float transition-all duration-500 cursor-pointer relative group animate-fade-in-up"
+                 @click="window.location.href='/bk/inbox/' + item.session_id">
+                
+                <!-- Urgent Badge -->
+                <div x-show="item.status === 'escalated'" 
+                     class="absolute top-4 right-4 w-2.5 h-2.5 rounded-full bg-sand-400 animate-pulse-soft"></div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Avatar -->
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sage-100 to-sage-200 flex items-center justify-center text-sage-500 text-xl flex-shrink-0">
+                        <i class="ph-fill ph-user"></i>
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-bold text-sage-800 text-sm" x-text="item.santri_alias"></span>
+                            <span class="text-[10px] text-sage-300 flex-shrink-0" x-text="formatDate(item.created_at)"></span>
+                        </div>
+                        <p class="text-xs text-sage-400 truncate leading-relaxed" x-text="item.last_message || 'Belum ada pesan.'"></p>
+                        
+                        <div class="flex items-center gap-2 mt-2.5">
+                            <span class="text-[9px] font-bold uppercase px-2.5 py-1 rounded-full tracking-wide"
+                                  :class="{
+                                      'bg-sand-100 text-sand-500': item.status === 'active',
+                                      'bg-sage-50 text-sage-400': item.status === 'closed',
+                                      'bg-lilac-50 text-lilac-400': item.status === 'escalated'
+                                  }"
+                                  x-text="item.status === 'active' ? 'Aktif' : item.status === 'closed' ? 'Selesai' : 'Eskalasi'"></span>
+                            <span class="text-[9px] text-sage-300 uppercase tracking-wide" x-text="item.session_type === 'ai' ? '· via AI' : '· via BK'"></span>
+                        </div>
+                    </div>
+                    
+                    <i class="ph-bold ph-caret-right text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300 flex-shrink-0"></i>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('inboxList', () => ({
+        items: [],
+        loading: true,
+        activeTab: 'all',
+        
+        get filteredItems() {
+            return this.items.filter(item => {
+                if (this.activeTab === 'all') return true;
+                if (this.activeTab === 'active') return item.status === 'active';
+                if (this.activeTab === 'closed') return item.status === 'closed';
+                return true;
+            });
+        },
+        
+        async fetchInbox() {
+            this.loading = true;
+            try {
+                const res = await fetch('/api/bk/inbox');
+                if (res.ok) {
+                    this.items = await res.json();
+                }
+            } catch(e) {}
+            this.loading = false;
+        },
+        
+        formatDate(iso) {
+            if(!iso) return '';
+            const d = new Date(iso);
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        }
+    }));
+});
+</script>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/30 px-6 py-4 flex justify-around items-center z-20 pb-safe">
+    <a href="/bk/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[10px] font-medium">Beranda</span>
+    </a>
+    <a href="/bk/inbox" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300">
+        <i class="ph-fill ph-inbox text-2xl"></i>
+        <span class="text-[10px] font-semibold">Inbox</span>
+    </a>
+    <a href="/bk/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300">
+        <i class="ph ph-user text-2xl"></i>
+        <span class="text-[10px] font-medium">Profil</span>
+    </a>
+</div>
+{% endblock %}
