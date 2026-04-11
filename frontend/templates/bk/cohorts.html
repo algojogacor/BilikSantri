@@ -1,37 +1,37 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
-    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md border-b border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 flex items-center gap-4">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-arrow-left text-xl"></i>
     </button>
     <div>
-        <h2 class="text-lg font-bold text-sage-800">Manajemen Cohort</h2>
-        <p class="text-xs text-sage-400">Buat label angkatan dan reset akun satu cohort sekaligus</p>
+        <h2 class="text-lg font-bold text-sage-800 dark:text-slate-100">Manajemen Cohort</h2>
+        <p class="text-xs text-sage-400 dark:text-slate-400">Buat label angkatan dan reset akun satu cohort sekaligus</p>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
 <div class="px-6 py-6 pb-28 space-y-5" x-data="cohortAdmin()" x-init="init()">
-    <div class="bg-white/90 border border-sage-100/40 rounded-3xl p-5 shadow-soft">
+    <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
         <div class="grid md:grid-cols-2 gap-3">
-            <input x-model="form.label" type="text" placeholder="Label cohort, misal Angkatan 2025" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
-            <input x-model="form.description" type="text" placeholder="Deskripsi opsional" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <input x-model="form.label" type="text" placeholder="Label cohort, misal Angkatan 2025" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <input x-model="form.description" type="text" placeholder="Deskripsi opsional" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
         </div>
         <button @click="createCohort()" class="mt-4 px-5 py-3 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Tambah Cohort</button>
     </div>
 
     <div class="space-y-3">
         <template x-for="cohort in cohorts" :key="cohort.id">
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <h4 class="font-bold text-sage-800" x-text="cohort.label"></h4>
-                        <p class="text-xs text-sage-400 mt-1" x-text="cohort.description || 'Tanpa deskripsi'"></p>
-                        <p class="text-xs text-sage-300 mt-2" x-text="`${cohort.active_santri || 0} santri aktif`"></p>
+                        <h4 class="font-bold text-sage-800 dark:text-slate-100" x-text="cohort.label"></h4>
+                        <p class="text-xs text-sage-400 dark:text-slate-400 mt-1" x-text="cohort.description || 'Tanpa deskripsi'"></p>
+                        <p class="text-xs text-sage-300 dark:text-slate-500 mt-2" x-text="`${cohort.active_santri || 0} santri aktif`"></p>
                     </div>
-                    <button @click="previewReset(cohort)" class="px-4 py-2.5 rounded-2xl bg-rose-50 text-rose-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Reset Cohort</button>
+                    <button @click="previewReset(cohort)" class="px-4 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-300 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Reset Cohort</button>
                 </div>
             </div>
         </template>
@@ -85,3 +85,5 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 {% endblock %}
+
+

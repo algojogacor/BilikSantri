@@ -1,13 +1,13 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block header %}
-<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
-    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md border-b border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 flex items-center gap-4">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-arrow-left text-xl"></i>
     </button>
     <div>
-        <h2 class="text-lg font-bold text-sage-800">Deletion Queue</h2>
-        <p class="text-xs text-sage-400">Akun dalam masa tenggang sebelum hard delete otomatis</p>
+        <h2 class="text-lg font-bold text-sage-800 dark:text-slate-100">Deletion Queue</h2>
+        <p class="text-xs text-sage-400 dark:text-slate-400">Akun dalam masa tenggang sebelum hard delete otomatis</p>
     </div>
 </div>
 {% endblock %}
@@ -15,21 +15,21 @@
 {% block content %}
 <div class="px-6 py-6 pb-28 space-y-3" x-data="deletionQueue()" x-init="fetchQueue()">
     <template x-if="items.length === 0">
-        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-8 text-center text-sage-400">
+        <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-8 text-center text-sage-400 dark:text-slate-400">
             <i class="ph ph-check-circle text-3xl block mb-3"></i>
             <p class="text-sm font-medium">Queue kosong.</p>
         </div>
     </template>
 
     <template x-for="item in items" :key="item.id">
-        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+        <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <h4 class="font-bold text-sage-800" x-text="item.display_name"></h4>
-                    <p class="text-xs text-sage-400 mt-1" x-text="item.username + ' • ' + (item.cohort_label || 'Tanpa cohort')"></p>
+                    <h4 class="font-bold text-sage-800 dark:text-slate-100" x-text="item.display_name"></h4>
+                    <p class="text-xs text-sage-400 dark:text-slate-400 mt-1" x-text="item.username + ' â€¢ ' + (item.cohort_label || 'Tanpa cohort')"></p>
                     <p class="text-xs text-rose-400 mt-2" x-text="'Dihapus pada ' + formatDate(item.deleted_at)"></p>
                 </div>
-                <button @click="restore(item.id)" class="px-4 py-2.5 rounded-2xl bg-sage-50 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Pulihkan</button>
+                <button @click="restore(item.id)" class="px-4 py-2.5 rounded-2xl bg-sage-50 dark:bg-slate-900/85 text-sage-600 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Pulihkan</button>
             </div>
         </div>
     </template>
@@ -58,3 +58,5 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 {% endblock %}
+
+

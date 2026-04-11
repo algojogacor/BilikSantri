@@ -1,132 +1,221 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block header %}
-<div class="px-6 pt-10 pb-5 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md">
+<div class="px-6 pt-10 pb-5 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md transition-colors duration-300">
     <div class="flex justify-between items-center">
         <div class="animate-fade-in">
-            <p class="text-xs font-semibold tracking-widest text-sage-400 uppercase mb-1.5">Assalamualaikum</p>
-            <h2 class="text-2xl font-extrabold text-sage-800">Halo, <span class="text-sage-500">{{ user.display_name }}</span></h2>
+            <p class="text-xs font-semibold tracking-widest text-sage-400 dark:text-slate-400 uppercase mb-1.5">Assalamualaikum</p>
+            <h2 class="text-2xl font-extrabold text-sage-800 dark:text-slate-100">
+                Halo, <span class="text-sage-500 dark:text-emerald-300">{{ user.display_name }}</span>
+            </h2>
         </div>
-        <button onclick="window.location.href='/santri/profile'" 
-                class="w-11 h-11 rounded-2xl bg-sage-100/60 flex items-center justify-center text-sage-500 hover:bg-sage-200/60 hover:text-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" 
+        <div class="flex items-center gap-2">
+            <button
+                @click="$store.theme.toggle()"
+                class="theme-toggle-button w-11 h-11 rounded-2xl bg-white/75 dark:bg-slate-900/85 border border-sage-100/40 dark:border-slate-800/80 flex items-center justify-center text-sage-500 dark:text-amber-200 hover:bg-sage-100/80 dark:hover:bg-slate-800 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+                :aria-label="$store.theme.dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+                :title="$store.theme.dark ? 'Mode terang' : 'Mode gelap'">
+                <i class="theme-toggle-icon ph text-xl" :class="$store.theme.dark ? 'ph-sun-dim' : 'ph-moon-stars'"></i>
+            </button>
+            <button
+                onclick="window.location.href='/santri/profile'"
+                class="w-11 h-11 rounded-2xl bg-sage-100/60 dark:bg-slate-900/85 border border-transparent dark:border-slate-800/70 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-200/60 dark:hover:bg-slate-800 hover:text-sage-600 dark:hover:text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
                 title="Profil">
-            <i class="ph-fill ph-user text-xl"></i>
-        </button>
+                <i class="ph-fill ph-user text-xl"></i>
+            </button>
+        </div>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="px-6 py-4 space-y-7 pb-28" x-data="dashboardData()">
-    
-    <!-- Daily Motivation Banner -->
-    <div class="relative bg-gradient-to-br from-sage-300 via-sage-400 to-sage-500 rounded-3xl p-7 text-white overflow-hidden shadow-float animate-fade-in-up">
-        <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 organic-blob -mr-10 -mt-10 animate-float"></div>
-        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 organic-blob -ml-6 -mb-6 animate-breathe"></div>
+<div class="px-6 py-4 space-y-7 pb-28 text-sage-800 dark:text-slate-100 transition-colors duration-300" x-data="dashboardData()">
+    <div class="relative bg-gradient-to-br from-sage-300 via-sage-400 to-sage-500 dark:from-slate-900 dark:via-slate-800 dark:to-emerald-950 rounded-3xl p-7 text-white overflow-hidden shadow-float animate-fade-in-up transition-colors duration-300">
+        <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 dark:bg-emerald-300/10 organic-blob -mr-10 -mt-10 animate-float"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 dark:bg-slate-100/5 organic-blob -ml-6 -mb-6 animate-breathe"></div>
         <div class="relative z-10">
             <div class="flex items-center gap-2 mb-3">
-                <i class="ph-fill ph-sun-horizon text-sage-100 text-lg"></i>
-                <span class="text-xs font-semibold text-sage-100 uppercase tracking-widest">Pengingat Harian</span>
+                <i class="ph-fill ph-sun-horizon text-sage-100 dark:text-amber-100 text-lg"></i>
+                <span class="text-xs font-semibold text-sage-100 dark:text-slate-200 uppercase tracking-widest">Pengingat Harian</span>
             </div>
             <p class="text-base leading-loose font-light text-white/90 max-w-[90%]">
                 "Sesungguhnya bersama kesulitan ada kemudahan."<br>
-                <span class="text-sm text-sage-100">— QS. Al-Insyirah: 6</span>
+                <span class="text-sm text-sage-100 dark:text-slate-300">QS. Al-Insyirah: 6</span>
             </p>
         </div>
     </div>
 
-    <!-- Mood Check-in Widget -->
     <template x-if="!hasCheckedIn">
-        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] group animate-fade-in-up" 
+        <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] group animate-fade-in-up"
              style="animation-delay: 0.1s"
              @click="window.location.href='/santri/checkin'">
             <div class="flex items-center gap-5">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sand-200 to-sand-300 text-sage-600 flex items-center justify-center text-2xl shadow-sm transition-all duration-300 ease-out group-hover:scale-105">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sand-200 to-sand-300 dark:from-slate-800 dark:to-slate-700 text-sage-600 dark:text-amber-200 flex items-center justify-center text-2xl shadow-sm transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-heart"></i>
                 </div>
                 <div class="flex-1">
-                    <h4 class="font-bold text-sage-800 text-base">Bagaimana perasaanmu?</h4>
-                    <p class="text-xs text-sage-400 mt-1.5 leading-relaxed">Yuk, luangkan waktu sebentar untuk check-in hari ini.</p>
+                    <h4 class="font-bold text-sage-800 dark:text-slate-100 text-base">Bagaimana perasaanmu?</h4>
+                    <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">Yuk, luangkan waktu sebentar untuk check-in hari ini.</p>
                 </div>
-                <div class="text-sage-300 transition-all duration-300 ease-out group-hover:text-sage-500 group-hover:translate-x-1">
+                <div class="text-sage-300 dark:text-slate-500 transition-all duration-300 ease-out group-hover:text-sage-500 dark:group-hover:text-emerald-300 group-hover:translate-x-1">
                     <i class="ph-bold ph-caret-right text-lg"></i>
                 </div>
             </div>
         </div>
     </template>
-    
+
     <template x-if="hasCheckedIn">
-        <div class="bg-sage-50/60 border border-sage-100/30 rounded-3xl p-6 shadow-soft animate-fade-in-up" style="animation-delay: 0.1s">
+        <div class="bg-sage-50/60 dark:bg-slate-900/80 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft animate-fade-in-up" style="animation-delay: 0.1s">
             <div class="flex items-center gap-5">
-                <div class="w-14 h-14 rounded-2xl bg-sage-200/60 text-sage-500 flex items-center justify-center text-2xl">
+                <div class="w-14 h-14 rounded-2xl bg-sage-200/60 dark:bg-emerald-950/70 text-sage-500 dark:text-emerald-300 flex items-center justify-center text-2xl">
                     <i class="ph-fill ph-check-circle"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sage-700">Alhamdulillah!</h4>
-                    <p class="text-xs text-sage-400 mt-1.5 leading-relaxed">Check-in hari ini sudah selesai. Streak: <span x-text="streak" class="font-bold text-sage-600"></span> hari 🌱</p>
+                    <h4 class="font-bold text-sage-700 dark:text-slate-100">Alhamdulillah!</h4>
+                    <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">
+                        Check-in hari ini sudah selesai. Streak:
+                        <span x-text="streak" class="font-bold text-sage-600 dark:text-emerald-300"></span>
+                        hari
+                    </p>
                 </div>
             </div>
         </div>
     </template>
 
-    <!-- Services Section -->
-    <div class="animate-fade-in-up" style="animation-delay: 0.2s">
-        <h4 class="font-bold text-sage-700 mb-5 px-1 flex items-center gap-2">
-            <i class="ph-fill ph-hands-praying text-sage-400"></i>
+    <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft animate-fade-in-up" style="animation-delay: 0.14s">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 dark:text-slate-500 font-semibold">Insight 7 Hari</p>
+                <h4 class="font-bold text-sage-800 dark:text-slate-100 mt-2">Pola kecil yang bisa kamu perhatikan</h4>
+                <p class="text-xs text-sage-400 dark:text-slate-400 mt-2 leading-loose" x-text="moodInsight.summary"></p>
+            </div>
+            <div class="min-w-[4.5rem] text-right">
+                <p class="text-[11px] uppercase tracking-[0.18em] text-sage-300 dark:text-slate-500 font-semibold">Rata-rata</p>
+                <p class="text-3xl font-extrabold text-sage-700 dark:text-emerald-300 mt-1" x-text="moodInsight.averageLabel"></p>
+            </div>
+        </div>
+        <div class="mt-5 flex items-end gap-2 h-16">
+            <template x-for="(day, index) in moodInsight.series" :key="index">
+                <div class="flex-1 flex flex-col items-center gap-2">
+                    <div class="w-full rounded-full bg-sage-100/70 dark:bg-slate-800 overflow-hidden flex items-end" style="height: 44px;">
+                        <div class="w-full rounded-full bg-gradient-to-t from-sage-400 to-sage-300 dark:from-emerald-500 dark:to-emerald-300 transition-all duration-500" :style="`height:${day.height}%`"></div>
+                    </div>
+                    <span class="text-[10px] text-sage-300 dark:text-slate-500" x-text="day.label"></span>
+                </div>
+            </template>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2">
+            <button @click="window.location.href='/santri/history'" class="px-4 py-2.5 rounded-full bg-sage-700 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                Lihat Riwayat Curhat
+            </button>
+            <button @click="window.location.href='/santri/journal'" class="px-4 py-2.5 rounded-full bg-white border border-sage-100/40 dark:bg-slate-900 dark:border-slate-800/80 text-sage-600 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                Tulis Refleksi
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft animate-fade-in-up" style="animation-delay: 0.18s">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 dark:text-slate-500 font-semibold">Saran Hari Ini</p>
+                <h4 class="font-bold text-sage-800 dark:text-slate-100 mt-2" x-text="recommendation.title"></h4>
+                <p class="text-xs text-sage-400 dark:text-slate-400 mt-2 leading-loose" x-text="recommendation.summary"></p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sand-50 dark:bg-slate-800 text-sage-500 dark:text-amber-200 flex items-center justify-center flex-shrink-0">
+                <i class="ph-fill ph-compass text-xl"></i>
+            </div>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2">
+            <button @click="goTo(recommendation.primary_action.href)" class="px-4 py-2.5 rounded-full bg-sage-700 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="recommendation.primary_action.label"></button>
+            <template x-if="recommendation.secondary_action">
+                <button @click="goTo(recommendation.secondary_action.href)" class="px-4 py-2.5 rounded-full bg-white border border-sage-100/40 dark:bg-slate-900 dark:border-slate-800/80 text-sage-600 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="recommendation.secondary_action.label"></button>
+            </template>
+        </div>
+    </div>
+
+    <div class="animate-fade-in-up" style="animation-delay: 0.22s">
+        <h4 class="font-bold text-sage-700 dark:text-slate-100 mb-5 px-1 flex items-center gap-2">
+            <i class="ph-fill ph-hands-praying text-sage-400 dark:text-emerald-300"></i>
             Layanan Bimbingan
         </h4>
         <div class="grid grid-cols-2 gap-4">
-            
-            <!-- AI Chat -->
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
                  @click="startAIChat()">
-                <div class="w-12 h-12 rounded-2xl bg-babyblue-100/80 text-babyblue-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
+                <div class="w-12 h-12 rounded-2xl bg-babyblue-100/80 dark:bg-slate-800 text-babyblue-300 dark:text-sky-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-robot text-2xl"></i>
                 </div>
                 <div>
-                    <h5 class="font-bold text-sage-800 text-sm">Teman AI</h5>
-                    <p class="text-[11px] text-sage-400 mt-1.5 leading-relaxed">Curhat rahasia 24/7, kapan saja kamu butuh.</p>
+                    <h5 class="font-bold text-sage-800 dark:text-slate-100 text-sm">Teman AI</h5>
+                    <p class="text-[11px] text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">Curhat rahasia 24/7, kapan saja kamu butuh.</p>
                 </div>
             </div>
 
-            <!-- BK Chat -->
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
                  @click="startBKChat()">
-                <div class="w-12 h-12 rounded-2xl bg-sage-100/80 text-sage-500 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
+                <div class="w-12 h-12 rounded-2xl bg-sage-100/80 dark:bg-slate-800 text-sage-500 dark:text-emerald-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-chats-circle text-2xl"></i>
                 </div>
                 <div>
-                    <h5 class="font-bold text-sage-800 text-sm">{{ app.counselor_label }}</h5>
-                    <p class="text-[11px] text-sage-400 mt-1.5 leading-relaxed">Bimbingan langsung yang aman & anonim.</p>
+                    <h5 class="font-bold text-sage-800 dark:text-slate-100 text-sm">{{ app.counselor_label }}</h5>
+                    <p class="text-[11px] text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">Bimbingan langsung yang aman dan anonim.</p>
                 </div>
             </div>
 
-            <!-- Journal -->
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
                  @click="window.location.href='/santri/journal'">
-                <div class="w-12 h-12 rounded-2xl bg-lilac-50 text-lilac-400 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
+                <div class="w-12 h-12 rounded-2xl bg-lilac-50 dark:bg-slate-800 text-lilac-400 dark:text-violet-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-book-open text-2xl"></i>
                 </div>
                 <div>
-                    <h5 class="font-bold text-sage-800 text-sm">Jurnal</h5>
-                    <p class="text-[11px] text-sage-400 mt-1.5 leading-relaxed">Tulis isi hati secara privat dan terenkripsi.</p>
+                    <h5 class="font-bold text-sage-800 dark:text-slate-100 text-sm">Jurnal</h5>
+                    <p class="text-[11px] text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">Tulis isi hati secara privat dan terenkripsi.</p>
                 </div>
             </div>
 
-            <!-- Relaxation Room -->
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
                  @click="window.location.href='/santri/relax'">
-                <div class="w-12 h-12 rounded-2xl bg-lilac-50 text-lilac-400 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
+                <div class="w-12 h-12 rounded-2xl bg-lilac-50 dark:bg-slate-800 text-lilac-400 dark:text-violet-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-headphones text-2xl"></i>
                 </div>
                 <div>
-                    <h5 class="font-bold text-sage-800 text-sm">Ruang Tenang</h5>
-                    <p class="text-[11px] text-sage-400 leading-relaxed">Audio relaksasi, dzikir, dan konten menenangkan jiwa.</p>
+                    <h5 class="font-bold text-sage-800 dark:text-slate-100 text-sm">Ruang Tenang</h5>
+                    <p class="text-[11px] text-sage-400 dark:text-slate-400 leading-relaxed">Audio relaksasi, dzikir, dan konten menenangkan jiwa.</p>
+                </div>
+            </div>
+
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] col-span-2"
+                 @click="window.location.href='/santri/safety-plan'">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-sand-100 dark:bg-slate-800 text-sand-500 dark:text-amber-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
+                        <i class="ph-fill ph-shield-check text-2xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="font-bold text-sage-800 dark:text-slate-100 text-sm">Rencana Aman</h5>
+                        <p class="text-[11px] text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">Susun tanda awal, langkah menenangkan diri, dan orang aman yang bisa kamu hubungi saat butuh pegangan.</p>
+                    </div>
+                    <div class="text-sage-300 dark:text-slate-500 transition-all duration-300 ease-out group-hover:text-sage-500 dark:group-hover:text-emerald-300 group-hover:translate-x-1">
+                        <i class="ph-bold ph-caret-right text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-6 shadow-soft cursor-pointer flex flex-col gap-5 group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] col-span-2"
+                 @click="window.location.href='/santri/history'">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-babyblue-50 dark:bg-slate-800 text-babyblue-300 dark:text-sky-300 flex items-center justify-center transition-all duration-300 ease-out group-hover:scale-105">
+                        <i class="ph-fill ph-timer text-2xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="font-bold text-sage-800 dark:text-slate-100 text-sm">Riwayat Curhat</h5>
+                        <p class="text-[11px] text-sage-400 dark:text-slate-400 mt-1.5 leading-relaxed">Buka kembali sesi AI atau {{ app.counselor_label }} sebelumnya, lihat statusnya, dan lanjutkan saat kamu siap.</p>
+                    </div>
+                    <div class="text-sage-300 dark:text-slate-500 transition-all duration-300 ease-out group-hover:text-sage-500 dark:group-hover:text-emerald-300 group-hover:translate-x-1">
+                        <i class="ph-bold ph-caret-right text-lg"></i>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    
 </div>
 
 <script>
@@ -134,21 +223,99 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('dashboardData', () => ({
         hasCheckedIn: false,
         streak: 0,
-        
+        moodInsight: {
+            summary: 'Isi mood harianmu selama seminggu akan diringkas di sini agar kamu bisa melihat pola dengan lebih tenang.',
+            averageLabel: '-',
+            series: [
+                { label: 'S', height: 18 },
+                { label: 'S', height: 18 },
+                { label: 'R', height: 18 },
+                { label: 'K', height: 18 },
+                { label: 'J', height: 18 },
+                { label: 'S', height: 18 },
+                { label: 'M', height: 18 },
+            ],
+        },
+        recommendation: {
+            title: 'Mulai dari langkah yang paling ringan',
+            summary: 'Rekomendasi personalmu akan muncul di sini agar kamu tidak perlu menebak langkah berikutnya setiap kali membuka aplikasi.',
+            primary_action: { label: 'Isi Mood Hari Ini', href: '/santri/checkin' },
+            secondary_action: { label: 'Masuk Ruang Tenang', href: '/santri/relax' },
+        },
+
         async init() {
             try {
-                const res = await fetch('/api/mood/streak');
-                if(res.ok) {
-                    const data = await res.json();
+                const [streakRes, historyRes, recommendationRes] = await Promise.all([
+                    fetch('/api/mood/streak'),
+                    fetch('/api/mood/history'),
+                    fetch('/api/wellness/recommendation'),
+                ]);
+                if (streakRes.ok) {
+                    const data = await streakRes.json();
                     this.hasCheckedIn = data.has_checked_in_today;
                     this.streak = data.current_streak;
                 }
-            } catch(e) {}
+                if (historyRes.ok) {
+                    const history = await historyRes.json();
+                    this.buildMoodInsight(history || []);
+                }
+                if (recommendationRes.ok) {
+                    this.recommendation = await recommendationRes.json();
+                }
+            } catch (e) {}
         },
-        
+
+        buildMoodInsight(history) {
+            const counselorLabel = "{{ app.counselor_label }}";
+            const labels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const today = new Date();
+            const recentDays = Array.from({ length: 7 }, (_, index) => {
+                const date = new Date(today);
+                date.setDate(today.getDate() - (6 - index));
+                return {
+                    key: date.toISOString().slice(0, 10),
+                    label: labels[date.getDay()],
+                    score: null,
+                };
+            });
+
+            history.forEach((item) => {
+                const key = (item.created_at || '').slice(0, 10);
+                const target = recentDays.find((day) => day.key === key);
+                if (target) target.score = item.score;
+            });
+
+            const scored = recentDays.filter((day) => typeof day.score === 'number');
+            if (!scored.length) {
+                this.moodInsight = {
+                    summary: 'Belum cukup data minggu ini. Coba isi check-in beberapa hari berturut-turut agar pola suasana hati mulai terlihat.',
+                    averageLabel: '-',
+                    series: recentDays.map((day) => ({ label: day.label, height: 18 })),
+                };
+                return;
+            }
+
+            const average = scored.reduce((sum, day) => sum + day.score, 0) / scored.length;
+            const lowest = scored.reduce((min, day) => day.score < min.score ? day : min, scored[0]);
+            const summary = average <= 2.4
+                ? `Minggu ini cenderung berat. Titik terendah terlihat di ${lowest.label}. Coba gunakan Ruang Tenang atau hubungi ${counselorLabel}.`
+                : average >= 3.8
+                    ? `Minggu ini relatif lebih stabil. Tetap jaga ritme baikmu dan catat hal-hal yang membantu di jurnal.`
+                    : `Minggu ini naik turun dengan wajar. Hari yang paling rendah ada di ${lowest.label}; itu bisa jadi titik yang perlu kamu rawat lebih pelan.`;
+
+            this.moodInsight = {
+                summary,
+                averageLabel: average.toFixed(1),
+                series: recentDays.map((day) => ({
+                    label: day.label,
+                    height: day.score ? Math.max(22, day.score * 20) : 18,
+                })),
+            };
+        },
+
         startAIChat() {
-            if(!this.hasCheckedIn) {
-                showToast({ message: 'Yuk isi mood check-in hari ini dulu ya 🌿', type: 'info' });
+            if (!this.hasCheckedIn) {
+                showToast({ message: 'Yuk isi mood check-in hari ini dulu ya.', type: 'info' });
                 window.setTimeout(() => {
                     window.location.href = '/santri/checkin';
                 }, 420);
@@ -156,10 +323,10 @@ document.addEventListener('alpine:init', () => {
             }
             window.location.href = '/santri/chat/ai';
         },
-        
+
         startBKChat() {
-            if(!this.hasCheckedIn) {
-                showToast({ message: 'Yuk isi mood check-in hari ini dulu ya 🌿', type: 'info' });
+            if (!this.hasCheckedIn) {
+                showToast({ message: 'Yuk isi mood check-in hari ini dulu ya.', type: 'info' });
                 window.setTimeout(() => {
                     window.location.href = '/santri/checkin';
                 }, 420);
@@ -167,22 +334,26 @@ document.addEventListener('alpine:init', () => {
             }
             window.location.href = '/santri/chat/bk';
         },
+
+        goTo(href) {
+            if (href) window.location.href = href;
+        },
     }))
 })
 </script>
 {% endblock %}
 
 {% block bottom_nav %}
-<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/30 px-6 py-4 flex justify-around items-center z-20 pb-safe">
-    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/30 dark:border-slate-800/80 px-6 py-4 flex justify-around items-center z-20 pb-safe transition-colors duration-300">
+    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-500 dark:text-emerald-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph-fill ph-house text-2xl"></i>
         <span class="text-[10px] font-semibold">Beranda</span>
     </a>
-    <a href="/santri/journal" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+    <a href="/santri/journal" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:hover:text-slate-200 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-book-open text-2xl"></i>
         <span class="text-[10px] font-medium">Jurnal</span>
     </a>
-    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:hover:text-slate-200 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-user text-2xl"></i>
         <span class="text-[10px] font-medium">Profil</span>
     </a>

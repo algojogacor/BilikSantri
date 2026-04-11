@@ -1,11 +1,11 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block header %}
-<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md flex items-center gap-4">
-    <button onclick="history.back()" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md flex items-center gap-4">
+    <button onclick="history.back()" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-arrow-left text-xl"></i>
     </button>
-    <h2 class="text-xl font-bold text-sage-800">Check-in Harian</h2>
+    <h2 class="text-xl font-bold text-sage-800 dark:text-slate-100">Check-in Harian</h2>
 </div>
 {% endblock %}
 
@@ -17,26 +17,26 @@
         <div class="w-24 h-24 bg-gradient-to-br from-sage-200 to-sage-300 organic-blob flex items-center justify-center animate-breathe">
             <i class="ph-fill ph-heart text-4xl text-white drop-shadow-sm"></i>
         </div>
-        <div class="absolute -right-3 -top-2 w-8 h-8 bg-sand-200/60 rounded-full animate-float"></div>
-        <div class="absolute -left-4 bottom-0 w-6 h-6 bg-babyblue-100 rounded-full animate-float" style="animation-delay: 1s"></div>
+        <div class="absolute -right-3 -top-2 w-8 h-8 bg-sand-200/60 dark:bg-amber-500/10 rounded-full animate-float transition-colors duration-300"></div>
+        <div class="absolute -left-4 bottom-0 w-6 h-6 bg-babyblue-100 dark:bg-sky-500/10 rounded-full animate-float transition-colors duration-300" style="animation-delay: 1s"></div>
     </div>
 
     <div class="text-center mb-10 animate-fade-in-up">
-        <h3 class="text-2xl font-extrabold text-sage-800 mb-3 leading-tight">Bagaimana perasaanmu<br>hari ini?</h3>
-        <p class="text-sm text-sage-400 leading-loose">Tidak ada jawaban yang salah. Pilihlah yang paling sesuai.</p>
+        <h3 class="text-2xl font-extrabold text-sage-800 dark:text-slate-100 mb-3 leading-tight">Bagaimana perasaanmu<br>hari ini?</h3>
+        <p class="text-sm text-sage-400 dark:text-slate-400 leading-loose">Tidak ada jawaban yang salah. Pilihlah yang paling sesuai.</p>
     </div>
 
     <form @submit.prevent="submitCheckin" class="w-full space-y-8 animate-fade-in-up" style="animation-delay: 0.15s">
         
         <!-- Mood Selector -->
-        <div class="grid grid-cols-5 gap-3 bg-white/80 p-5 rounded-3xl shadow-soft border border-sage-100/30">
+        <div class="grid grid-cols-5 gap-3 bg-white/80 dark:bg-slate-900/80 p-5 rounded-3xl shadow-soft border border-sage-100/30 dark:border-slate-800/70">
             <template x-for="(emoji, index) in emojis" :key="index">
                 <button type="button" 
                         @mouseenter="hoveredMood = index + 1"
                         @mouseleave="hoveredMood = null"
                         @click="score = index + 1"
                         :class="score === index + 1
-                            ? 'bg-sage-50 shadow-lg ring-2 ring-sage-300/50 scale-110'
+                            ? 'bg-sage-50 dark:bg-slate-900/85 shadow-lg ring-2 ring-sage-300/50 scale-110'
                             : score
                                 ? 'opacity-50 grayscale'
                                 : 'opacity-80 hover:opacity-100'"
@@ -47,23 +47,48 @@
                 </button>
             </template>
         </div>
-        <p class="text-center text-xs text-sage-300 -mt-4">Pilih perasaan yang paling mendekati kondisimu saat ini.</p>
+        <p class="text-center text-xs text-sage-300 dark:text-slate-500 -mt-4">Pilih perasaan yang paling mendekati kondisimu saat ini.</p>
         
         <!-- Mood Label -->
         <div class="text-center">
             <span class="text-sm font-semibold px-4 py-2 rounded-full transition-all duration-300"
-                  :class="score ? 'bg-sage-100/60 text-sage-600' : 'text-sage-300'"
+                  :class="score ? 'bg-sage-100/60 dark:bg-slate-900/85 text-sage-600 dark:text-slate-200' : 'text-sage-300 dark:text-slate-500'"
                   x-text="score ? moodText[score-1] : 'Pilih salah satu'"></span>
+        </div>
+
+        <div x-show="score && score <= 2"
+             x-transition.opacity
+             class="bg-gradient-to-br from-sand-100 via-white to-lilac-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft animate-fade-in-up transition-colors duration-300">
+            <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-2xl bg-white/90 dark:bg-slate-900/90 text-sage-500 dark:text-slate-300 flex items-center justify-center shadow-sm">
+                    <i class="ph-fill ph-wind text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-sm font-bold text-sage-700 dark:text-slate-100">Langkah kecil dulu, tidak apa-apa.</h4>
+                    <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5 leading-loose">
+                        Coba tarik napas 4 hitungan, tahan 4 hitungan, lalu embuskan perlahan 6 hitungan sebanyak 3 kali.
+                        Setelah itu, kamu bisa lanjut menulis catatan atau mampir ke Ruang Tenang.
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button type="button" @click="window.location.href='/santri/relax'" class="px-4 py-2.5 rounded-full bg-sage-700 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                            Buka Ruang Tenang
+                        </button>
+                        <button type="button" @click="window.location.href='/santri/journal'" class="px-4 py-2.5 rounded-full bg-white dark:bg-slate-950/80 border border-sage-100/50 dark:border-slate-800/80 text-sage-600 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                            Tulis di Jurnal
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Optional Note -->
         <div class="space-y-3">
-            <label class="block text-sm font-semibold text-sage-600 px-1">Ceritakan lebih lanjut <span class="font-normal text-sage-300">(opsional)</span></label>
+            <label class="block text-sm font-semibold text-sage-600 dark:text-slate-200 px-1">Ceritakan lebih lanjut <span class="font-normal text-sage-300 dark:text-slate-500">(opsional)</span></label>
             <textarea x-model="note" 
                       maxlength="200"
-                      class="w-full bg-white/80 border border-sage-100/30 rounded-3xl p-5 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white shadow-inner-soft resize-none h-32 leading-relaxed transition-all duration-300" 
+                      class="w-full bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white dark:focus:bg-slate-900 shadow-inner-soft resize-none h-32 leading-relaxed transition-all duration-300" 
                       placeholder="Ada yang ingin diceritakan hari ini? Kamu aman di sini..."></textarea>
-            <p class="text-[11px] text-right text-sage-300 px-2"><span x-text="note.length"></span>/200</p>
+            <p class="text-[11px] text-right text-sage-300 dark:text-slate-500 px-2"><span x-text="note.length"></span>/200</p>
         </div>
 
         <!-- Submit -->
@@ -80,7 +105,7 @@
 <script>
 document.addEventListener('alpine:init', () => {
     Alpine.data('checkinForm', () => ({
-        emojis: ['😢', '😔', '😐', '🙂', '😄'],
+        emojis: ['ðŸ˜¢', 'ðŸ˜”', 'ðŸ˜', 'ðŸ™‚', 'ðŸ˜„'],
         moodText: ['Sangat Sedih', 'Sedih', 'Biasa Saja', 'Senang', 'Sangat Senang'],
         score: null,
         hoveredMood: null,
@@ -102,7 +127,7 @@ document.addEventListener('alpine:init', () => {
                 });
                 
                 if(res.ok) {
-                    showToast({ message: 'Alhamdulillah, check-in berhasil disimpan 🌿', type: 'success' });
+                    showToast({ message: 'Alhamdulillah, check-in berhasil disimpan ðŸŒ¿', type: 'success' });
                     window.setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 650);
@@ -120,3 +145,5 @@ document.addEventListener('alpine:init', () => {
 })
 </script>
 {% endblock %}
+
+

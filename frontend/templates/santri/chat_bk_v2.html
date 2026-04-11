@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3 animate-fade-in-down">
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 dark:border-slate-800/70 flex items-center justify-between gap-3 animate-fade-in-down">
     <div class="flex items-center gap-3">
-        <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 dark:text-slate-300 hover:bg-sage-50 dark:bg-slate-900/85 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph ph-arrow-left text-xl"></i>
         </button>
         <div class="flex items-center gap-3">
@@ -11,8 +11,8 @@
                 <i class="ph-fill ph-chats-circle text-xl"></i>
             </div>
             <div>
-                <h2 class="text-sm font-bold text-sage-800 leading-tight">{{ app.counselor_label }}</h2>
-                <p class="text-[10px] text-sage-400 font-medium" x-data="{ ready: false }">Chat anonim real-time</p>
+                <h2 class="text-sm font-bold text-sage-800 dark:text-slate-100 leading-tight">{{ app.counselor_label }}</h2>
+                <p class="text-[10px] text-sage-400 dark:text-slate-400 font-medium" x-data="{ ready: false }">Chat anonim real-time</p>
             </div>
         </div>
     </div>
@@ -22,7 +22,7 @@
 {% block content %}
 <div class="px-4 py-6 pb-24 flex flex-col gap-4" x-data="bkChat()" x-init="init()">
     <div class="text-center mb-2 px-4 animate-fade-in">
-        <span class="text-[11px] bg-sage-50 text-sage-400 py-2.5 px-5 rounded-3xl font-medium leading-loose inline-block">
+        <span class="text-[11px] bg-sage-50 dark:bg-slate-900/85 text-sage-400 dark:text-slate-300 py-2.5 px-5 rounded-3xl font-medium leading-loose inline-block">
             Kamu tampil anonim sebagai {{ app.user_label }} sampai memilih ungkap identitas.
         </span>
     </div>
@@ -30,7 +30,7 @@
     <template x-for="msg in messages" :key="msg.id">
         <div class="flex w-full animate-fade-in-up" :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
             <div class="max-w-[80%] rounded-3xl px-5 py-3.5 shadow-sm text-sm leading-relaxed"
-                 :class="msg.sender === 'user' ? 'bg-gradient-to-br from-sage-400 to-sage-500 text-white rounded-br-lg' : 'bg-white/90 text-sage-700 border border-sage-100/30 rounded-bl-lg'">
+                 :class="msg.sender === 'user' ? 'bg-gradient-to-br from-sage-400 to-sage-500 text-white rounded-br-lg' : 'bg-white/90 dark:bg-slate-900/90 text-sage-700 dark:text-slate-100 border border-sage-100/30 dark:border-slate-800/70 rounded-bl-lg'">
                 <p class="whitespace-pre-wrap" x-text="msg.content"></p>
                 <span class="text-[10px] block mt-2 opacity-60 text-right" x-text="formatTime(msg.created_at)"></span>
             </div>
@@ -42,18 +42,18 @@
 {% endblock %}
 
 {% block bottom_nav %}
-<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20" x-data="{ localTextInput: '' }">
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 p-3 pb-safe z-20" x-data="{ localTextInput: '' }">
     <div class="flex justify-between items-center mb-2.5 px-1">
-        <button @click="window.dispatchEvent(new CustomEvent('reveal-bk-identity'))" class="text-[10px] bg-lilac-50 text-lilac-400 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] hover:bg-lilac-100">
+        <button @click="window.dispatchEvent(new CustomEvent('reveal-bk-identity'))" class="text-[10px] bg-lilac-50 dark:bg-lilac-500/10 text-lilac-400 dark:text-lilac-200 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] hover:bg-lilac-100 dark:hover:bg-lilac-500/15">
             <i class="ph-fill ph-lock-key-open text-xs"></i> Ungkap Identitas
         </button>
-        <button @click="window.dispatchEvent(new CustomEvent('close-bk-ticket'))" class="text-[10px] bg-sand-100 text-sage-600 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <button @click="window.dispatchEvent(new CustomEvent('close-bk-ticket'))" class="text-[10px] bg-sand-100 dark:bg-slate-950/80 text-sage-600 dark:text-slate-200 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph ph-check-circle text-xs"></i> Tutup Tiket
         </button>
     </div>
 
-    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-bk-msg', { detail: localTextInput })); localTextInput=''" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
-        <input type="text" x-model="localTextInput" class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" placeholder="Ketik pesan..." required autocomplete="off">
+    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-bk-msg', { detail: localTextInput })); localTextInput=''" class="flex items-center gap-2 rounded-full bg-sage-50 dark:bg-slate-900/85 p-1.5 pl-5 border border-sage-100/30 dark:border-slate-800/80 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-300">
+        <input type="text" x-model="localTextInput" class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 dark:text-slate-100 placeholder-sage-300 dark:placeholder:text-slate-500" placeholder="Ketik pesan..." required autocomplete="off">
         <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph-fill ph-paper-plane-right"></i>
         </button>
@@ -76,6 +76,7 @@ document.addEventListener('alpine:init', () => {
             const data = await res.json();
             this.sessionId = data.id;
             this.messages = data.messages || [];
+            this.ensureNotifications();
             this.connectSocket();
             this.scrollToBottom();
 
@@ -90,10 +91,29 @@ document.addEventListener('alpine:init', () => {
             this.ws.onmessage = (event) => {
                 const payload = JSON.parse(event.data);
                 this.messages.push(payload);
+                if (payload.sender !== 'user') {
+                    this.notifyIncomingMessage(payload.content);
+                }
                 this.scrollToBottom();
             };
             this.ws.onopen = () => showToast({ message: 'Ruang konselor tersambung.', type: 'success', duration: 1500 });
             this.ws.onclose = () => showToast({ message: 'Koneksi chat selesai.', type: 'info' });
+        },
+
+        ensureNotifications() {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        },
+
+        notifyIncomingMessage(content) {
+            if (!('Notification' in window)) return;
+            if (document.visibilityState === 'visible') return;
+            if (Notification.permission !== 'granted') return;
+            new Notification('Balasan baru dari {{ app.counselor_label }}', {
+                body: content || 'Ada balasan baru di ruang konselingmu.',
+            });
         },
 
         sendMessage(text) {
@@ -132,3 +152,5 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 {% endblock %}
+
+

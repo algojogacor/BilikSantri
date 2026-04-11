@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md border-b border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 flex items-center gap-4">
+    <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800 dark:text-slate-100">Rencana Aman</h2>
+        <p class="text-xs text-sage-400 dark:text-slate-400">Peta tenang yang bisa kamu siapkan sebelum keadaan terasa berat.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-5" x-data="safetyPlanPage()" x-init="init()">
+    <div class="bg-gradient-to-br from-sage-300 via-sage-400 to-sage-500 rounded-3xl p-6 text-white shadow-float animate-fade-in-up">
+        <p class="text-xs uppercase tracking-[0.25em] text-sage-100 font-semibold">Private Safety Plan</p>
+        <h3 class="text-2xl font-extrabold mt-2">Saat pikiran terasa penuh, kamu tidak harus mengingat semuanya sendirian.</h3>
+        <p class="text-sm text-white/85 mt-3 leading-loose">Tulis tanda awal, cara menenangkan diri, orang yang aman dihubungi, dan langkah darurat yang ingin kamu pegang. Isinya privat dan terenkripsi.</p>
+    </div>
+
+    <div class="bg-sand-50/90 dark:bg-slate-900/85 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft animate-fade-in-up" style="animation-delay: 0.06s">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-white/90 dark:bg-slate-900/90 text-sage-500 dark:text-slate-300 flex items-center justify-center shadow-sm">
+                <i class="ph-fill ph-shield-check text-xl"></i>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-sage-700 dark:text-slate-100">Gunakan saat butuh pegangan cepat</h4>
+                <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5 leading-loose">
+                    Rencana aman adalah alat bantu, bukan pengganti bantuan manusia. Kalau kamu merasa dalam kondisi darurat atau tidak aman, segera hubungi {{ app.counselor_label|lower }}, wali yang dipercaya, atau layanan darurat setempat.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-4 animate-fade-in-up" style="animation-delay: 0.12s">
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
+            <label class="block text-sm font-bold text-sage-700 dark:text-slate-100">Tanda awal yang biasanya muncul</label>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Contoh: sulit tidur, ingin menjauh, dada terasa sesak, pikiran mulai ramai.</p>
+            <textarea x-model="plan.warning_signs" rows="4" class="mt-4 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Tuliskan tanda awalmu..."></textarea>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
+            <label class="block text-sm font-bold text-sage-700 dark:text-slate-100">Yang bisa membantuku tenang dalam 10 menit</label>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Contoh: wudhu, tarik napas, dzikir, keluar sebentar, mendengar audio murottal.</p>
+            <textarea x-model="plan.calming_actions" rows="4" class="mt-4 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Daftar tindakan kecil yang menenangkan..."></textarea>
+            <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" @click="insertCalmingPreset('Ambil wudhu, duduk tenang, lalu tarik napas 4-4-6 sebanyak 3 kali.')" class="px-4 py-2.5 rounded-full bg-babyblue-50 dark:bg-sky-500/10 text-babyblue-500 dark:text-sky-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Preset napas</button>
+                <button type="button" @click="insertCalmingPreset('Buka Ruang Tenang, dengarkan audio yang menenangkan selama 10 menit, lalu tulis satu paragraf di jurnal.')" class="px-4 py-2.5 rounded-full bg-lilac-50 dark:bg-lilac-500/10 text-lilac-500 dark:text-lilac-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Preset Ruang Tenang</button>
+            </div>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
+            <label class="block text-sm font-bold text-sage-700 dark:text-slate-100">Orang yang aman untuk kuhubungi</label>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Tulis nama, hubungan, dan cara menghubunginya.</p>
+            <textarea x-model="plan.support_people" rows="4" class="mt-4 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Contoh: Ustadzah Aisyah - wali asrama - temui selepas maghrib..."></textarea>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
+            <label class="block text-sm font-bold text-sage-700 dark:text-slate-100">Dzikir, doa, atau grounding words</label>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Simpan kalimat yang ingin kamu baca ulang saat pikiran mulai kabur.</p>
+            <textarea x-model="plan.grounding_dua" rows="4" class="mt-4 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Tuliskan doa, ayat, atau kalimat penguatmu..."></textarea>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
+            <label class="block text-sm font-bold text-sage-700 dark:text-slate-100">Alasan aku ingin bertahan</label>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Bisa tentang orang, cita-cita, ibadah, amanah, atau harapan kecil yang masih ingin kamu rawat.</p>
+            <textarea x-model="plan.reasons_to_stay" rows="4" class="mt-4 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Tuliskan alasan-alasan yang ingin kamu pegang..."></textarea>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
+            <label class="block text-sm font-bold text-sage-700 dark:text-slate-100">Langkah darurat yang ingin kuikuti</label>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Contoh: berhenti sendiri, pindah ke tempat aman, hubungi {{ app.counselor_label|lower }}, temui pengasuh, jangan sembunyikan kondisi.</p>
+            <textarea x-model="plan.emergency_steps" rows="4" class="mt-4 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Tuliskan langkah darurat versimu..."></textarea>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 animate-fade-in-up" style="animation-delay: 0.18s">
+        <button @click="savePlan()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Simpan Rencana Aman</button>
+        <button @click="window.location.href='/santri/relax'" class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-sage-100/40 dark:border-slate-800/80 text-sage-600 dark:text-slate-200 text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Ke Ruang Tenang</button>
+        <button @click="window.location.href='/santri/chat/bk'" class="px-5 py-3 rounded-2xl bg-sand-100 dark:bg-slate-950/80 text-sage-700 dark:text-slate-100 text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Chat {{ app.counselor_label }}</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('safetyPlanPage', () => ({
+        plan: {
+            warning_signs: '',
+            calming_actions: '',
+            support_people: '',
+            grounding_dua: '',
+            reasons_to_stay: '',
+            emergency_steps: '',
+        },
+
+        async init() {
+            const res = await fetch('/api/safety-plan');
+            if (res.ok) {
+                const data = await res.json();
+                this.plan = {
+                    warning_signs: data.warning_signs || '',
+                    calming_actions: data.calming_actions || '',
+                    support_people: data.support_people || '',
+                    grounding_dua: data.grounding_dua || '',
+                    reasons_to_stay: data.reasons_to_stay || '',
+                    emergency_steps: data.emergency_steps || '',
+                };
+            }
+        },
+
+        insertCalmingPreset(text) {
+            this.plan.calming_actions = this.plan.calming_actions
+                ? `${this.plan.calming_actions}\n- ${text}`
+                : `- ${text}`;
+        },
+
+        async savePlan() {
+            const res = await fetch('/api/safety-plan', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(this.plan),
+            });
+            showToast({
+                message: res.ok ? 'Rencana aman berhasil disimpan.' : 'Rencana aman belum berhasil disimpan.',
+                type: res.ok ? 'success' : 'error'
+            });
+        }
+    }));
+});
+</script>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/30 dark:border-slate-800/80 transition-colors duration-300 px-6 py-4 flex justify-around items-center z-20 pb-safe">
+    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[10px] font-medium">Beranda</span>
+    </a>
+    <a href="/santri/safety-plan" class="flex flex-col items-center gap-1.5 text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph-fill ph-shield-check text-2xl"></i>
+        <span class="text-[10px] font-semibold">Aman</span>
+    </a>
+    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-user text-2xl"></i>
+        <span class="text-[10px] font-medium">Profil</span>
+    </a>
+</div>
+{% endblock %}
+
+

@@ -176,6 +176,28 @@ async def santri_relax(request: Request):
     )
 
 
+@router.get("/santri/safety-plan", response_class=HTMLResponse)
+async def santri_safety_plan(request: Request):
+    user = await get_user_from_cookie(request)
+    if not user or user["role"] != "santri":
+        return redirect_to_login()
+    return templates.TemplateResponse(
+        "santri/safety_plan.html",
+        template_context(request, user=user),
+    )
+
+
+@router.get("/santri/history", response_class=HTMLResponse)
+async def santri_history(request: Request):
+    user = await get_user_from_cookie(request)
+    if not user or user["role"] != "santri":
+        return redirect_to_login()
+    return templates.TemplateResponse(
+        "santri/history.html",
+        template_context(request, user=user),
+    )
+
+
 @router.get("/bk/dashboard", response_class=HTMLResponse)
 async def bk_dashboard_page(request: Request):
     user = await get_user_from_cookie(request)

@@ -5,9 +5,9 @@
      x-data="loginForm()" x-cloak>
     
     <!-- Organic background blobs -->
-    <div class="absolute top-0 right-0 w-72 h-72 bg-sage-100/40 organic-blob -mr-20 -mt-20 animate-float"></div>
-    <div class="absolute bottom-0 left-0 w-56 h-56 bg-sand-200/30 organic-blob -ml-16 -mb-16 animate-breathe"></div>
-    <div class="absolute top-1/2 right-0 w-32 h-32 bg-babyblue-100/20 organic-blob mr-4 animate-float" style="animation-delay: 2s"></div>
+    <div class="absolute top-0 right-0 w-72 h-72 bg-sage-100/40 dark:bg-sage-500/10 organic-blob -mr-20 -mt-20 animate-float transition-colors duration-300"></div>
+    <div class="absolute bottom-0 left-0 w-56 h-56 bg-sand-200/30 dark:bg-sand-200/10 organic-blob -ml-16 -mb-16 animate-breathe transition-colors duration-300"></div>
+    <div class="absolute top-1/2 right-0 w-32 h-32 bg-babyblue-100/20 dark:bg-babyblue-200/10 organic-blob mr-4 animate-float transition-colors duration-300" style="animation-delay: 2s"></div>
 
     <!-- Content Card -->
     <div class="relative z-10 w-full max-w-md mx-auto flex flex-col items-center animate-fade-in-up">
@@ -19,8 +19,8 @@
         
         <!-- Welcome Text -->
         <div class="text-center mb-10 w-full space-y-3">
-            <h1 class="text-3xl font-extrabold text-sage-800 tracking-tight">{{ app.name }}</h1>
-            <p class="text-sage-500 text-sm px-4 leading-loose">
+            <h1 class="text-3xl font-extrabold text-sage-800 tracking-tight dark:text-slate-50">{{ app.name }}</h1>
+            <p class="text-sage-500 text-sm px-4 leading-loose dark:text-slate-300">
                 Ruang aman untuk bercerita.<br>
                 Privasimu terjaga sepenuhnya.
             </p>
@@ -37,7 +37,7 @@
                     <input 
                         type="text" 
                         name="username"
-                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft hover:-translate-y-1 hover:shadow-lg" 
+                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 dark:bg-slate-900/75 border border-sage-100/50 dark:border-slate-800/80 rounded-2xl text-sm text-sage-800 dark:text-slate-100 placeholder-sage-300 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 dark:focus:border-sage-400 focus:bg-white dark:focus:bg-slate-900 transition-all duration-300 shadow-inner-soft hover:-translate-y-1 hover:shadow-lg" 
                         placeholder="NIS / Username"
                         required
                     >
@@ -51,7 +51,7 @@
                     <input 
                         type="password" 
                         name="password"
-                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft hover:-translate-y-1 hover:shadow-lg" 
+                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 dark:bg-slate-900/75 border border-sage-100/50 dark:border-slate-800/80 rounded-2xl text-sm text-sage-800 dark:text-slate-100 placeholder-sage-300 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 dark:focus:border-sage-400 focus:bg-white dark:focus:bg-slate-900 transition-all duration-300 shadow-inner-soft hover:-translate-y-1 hover:shadow-lg" 
                         placeholder="Kata Sandi"
                         required
                     >
@@ -59,8 +59,8 @@
             </div>
 
             <!-- Consent -->
-            <div class="bg-sage-50/50 p-4 rounded-2xl border border-sage-100/30">
-                <p class="text-xs text-sage-600/70 text-center leading-loose">
+            <div class="bg-sage-50/50 dark:bg-slate-900/80 p-4 rounded-2xl border border-sage-100/30 dark:border-slate-800/80 transition-colors duration-300">
+                <p class="text-xs text-sage-600/70 dark:text-slate-300 text-center leading-loose">
                     🍃 Dengan masuk, kamu setuju bahwa percakapan dianonimkan untuk menjaga privasi. 
                     Keamanan mentalmu adalah prioritas kami.
                 </p>
@@ -82,15 +82,15 @@
 
         <!-- Error message -->
         <div x-show="errorMsg" x-transition.opacity
-             class="mt-4 w-full bg-red-50/80 text-red-600/80 text-xs text-center py-3 px-4 rounded-2xl border border-red-100/50 animate-fade-in">
+             class="mt-4 w-full bg-red-50/80 dark:bg-red-500/10 text-red-600/80 dark:text-red-200 text-xs text-center py-3 px-4 rounded-2xl border border-red-100/50 dark:border-red-500/20 animate-fade-in">
             <span x-text="errorMsg"></span>
         </div>
         
         <!-- Footer Links -->
-        <div class="mt-12 text-center border-t border-sage-100/40 pt-6 w-full space-y-3">
-            <p class="text-sm text-sage-400">Akun dibuat oleh institusi atau petugas {{ app.counselor_label }}, lalu password awal bisa langsung kamu ganti di halaman profil.</p>
-            <p class="text-xs text-sage-300">Admin, {{ app.counselor_label }}, dan {{ app.user_label|lower }} semua masuk dari halaman login yang sama sesuai role akun masing-masing.</p>
-            <a href="#" onclick="showToast({ message: 'Hubungi admin sekolah atau {{ app.counselor_label }} untuk bantuan login.', type: 'info' }); return false;" class="block text-xs text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 font-medium">Butuh Bantuan Login?</a>
+        <div class="mt-12 text-center border-t border-sage-100/40 dark:border-slate-800/80 pt-6 w-full space-y-3">
+            <p class="text-sm text-sage-400 dark:text-slate-400">Akun dibuat oleh institusi atau petugas {{ app.counselor_label }}, lalu password awal bisa langsung kamu ganti di halaman profil.</p>
+            <p class="text-xs text-sage-300 dark:text-slate-500">Admin, {{ app.counselor_label }}, dan {{ app.user_label|lower }} semua masuk dari halaman login yang sama sesuai role akun masing-masing.</p>
+            <a href="#" onclick="showToast({ message: 'Hubungi admin sekolah atau {{ app.counselor_label }} untuk bantuan login.', type: 'info' }); return false;" class="block text-xs text-sage-300 dark:text-slate-400 hover:text-sage-500 dark:hover:text-sage-300 transition-all duration-300 ease-out hover:-translate-y-1 font-medium">Butuh Bantuan Login?</a>
         </div>
     </div>
 </div>

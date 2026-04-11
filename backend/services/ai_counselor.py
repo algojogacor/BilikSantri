@@ -84,7 +84,8 @@ async def fallback_to_groq(prompt: str, history: list[dict], is_summarize: bool 
 async def generate_reply(user_input: str, user_context: str, history: list[dict]) -> str:
     """Mengirim pesan ke Gemini dan fallback ke Groq jika gagal."""
     prompt = user_input
-    if len(history) == 0 and user_context != "Belum ada riwayat informasi untuk santri ini.":
+    has_prior_santri_message = any(msg.get("sender") == "santri" for msg in history)
+    if not has_prior_santri_message and user_context != "Belum ada riwayat informasi untuk santri ini.":
          prompt = f"[Konteks sistem: {user_context}]\n\nSantri: {user_input}"
          
     try:

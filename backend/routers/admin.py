@@ -325,12 +325,21 @@ async def reset_user_password(
 async def soft_delete_single_user(
     user_id: str,
     request: Request,
-    current_user: Annotated[dict, Depends(require_role_admin)] = None,
+    current_user: Annotated[dict, Depends(require_role_bk)] = None,
 ):
+    target_row = await get_user_row(user_id)
+    if not target_row:
+        raise HTTPException(status_code=404, detail="User tidak ditemukan.")
+    ensure_bk_can_manage_target(current_user, target_row)
+    if current_user["role"] != "admin" and target_row["role"] != "santri":
+        raise HTTPException(
+            status_code=403,
+            detail="Guru BK hanya dapat melakukan soft delete satu akun santri per aksi.",
+        )
     user = await soft_delete_user_account(
         actor_id=current_user["id"],
         user_id=user_id,
-        deletion_type="admin",
+        deletion_type="admin" if current_user["role"] == "admin" else "bk",
         ip_address=request.client.host if request.client else None,
     )
     return {"detail": f"Akun {user['username']} masuk ke grace period."}

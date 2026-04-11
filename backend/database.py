@@ -451,7 +451,11 @@ async def get_consecutive_low_mood(user_id: str, threshold_score: int, days: int
         return 0
     consecutive = 0
     for row in rows:
-        if row["min_score"] <= threshold_score:
+        try:
+            min_score = int(float(row["min_score"]))
+        except (TypeError, ValueError):
+            break
+        if min_score <= threshold_score:
             consecutive += 1
         else:
             break
@@ -642,6 +646,105 @@ async def delete_journal(journal_id: str, user_id: str) -> None:
     )
 
 
+async def create_micro_win(win_data: dict) -> None:
+    await db.execute(
+        """
+        INSERT INTO micro_wins (id, user_id, content_encrypted, created_at)
+        VALUES (?, ?, ?, ?)
+        """,
+        [
+            win_data["id"],
+            win_data["user_id"],
+            win_data["content_encrypted"],
+            win_data["created_at"],
+        ],
+    )
+
+
+async def get_micro_wins_by_user(user_id: str, limit: int = 20) -> list[dict]:
+    return await db.execute(
+        """
+        SELECT * FROM micro_wins
+        WHERE user_id = ?
+        ORDER BY created_at DESC
+        LIMIT ?
+        """,
+        [user_id, limit],
+    )
+
+
+async def delete_micro_win(win_id: str, user_id: str) -> None:
+    await db.execute(
+        "DELETE FROM micro_wins WHERE id = ? AND user_id = ?",
+        [win_id, user_id],
+    )
+
+
+async def create_coping_card(card_data: dict) -> None:
+    await db.execute(
+        """
+        INSERT INTO coping_cards
+            (id, user_id, title_encrypted, content_encrypted, category, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            card_data["id"],
+            card_data["user_id"],
+            card_data["title_encrypted"],
+            card_data["content_encrypted"],
+            card_data["category"],
+            card_data["created_at"],
+            card_data["updated_at"],
+        ],
+    )
+
+
+async def get_coping_cards_by_user(user_id: str, limit: int = 30) -> list[dict]:
+    return await db.execute(
+        """
+        SELECT * FROM coping_cards
+        WHERE user_id = ?
+        ORDER BY updated_at DESC
+        LIMIT ?
+        """,
+        [user_id, limit],
+    )
+
+
+async def delete_coping_card(card_id: str, user_id: str) -> None:
+    await db.execute(
+        "DELETE FROM coping_cards WHERE id = ? AND user_id = ?",
+        [card_id, user_id],
+    )
+
+
+async def get_safety_plan_by_user(user_id: str) -> dict | None:
+    return await db.execute_one(
+        "SELECT * FROM safety_plans WHERE user_id = ? LIMIT 1",
+        [user_id],
+    )
+
+
+async def upsert_safety_plan(plan_data: dict) -> None:
+    await db.execute(
+        """
+        INSERT INTO safety_plans
+            (id, user_id, plan_encrypted, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            plan_encrypted = excluded.plan_encrypted,
+            updated_at = excluded.updated_at
+        """,
+        [
+            plan_data["id"],
+            plan_data["user_id"],
+            plan_data["plan_encrypted"],
+            plan_data["created_at"],
+            plan_data["updated_at"],
+        ],
+    )
+
+
 # ─── Helper Queries — Santri Context ─────────────────────────────────────────
 
 async def get_santri_context(user_id: str) -> dict | None:
@@ -763,6 +866,68 @@ async def resolve_escalation(escalation_id: str, resolved_at: str) -> None:
 
 # ─── Helper Queries — Relax Content ──────────────────────────────────────────
 
+async def get_case_followup_by_session(session_id: str) -> dict | None:
+    return await db.execute_one(
+        "SELECT * FROM case_followups WHERE session_id = ? LIMIT 1",
+        [session_id],
+    )
+
+
+async def upsert_case_followup(followup_data: dict) -> None:
+    await db.execute(
+        """
+        INSERT INTO case_followups
+            (id, session_id, followup_state, followup_on, summary_encrypted, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(session_id) DO UPDATE SET
+            followup_state = excluded.followup_state,
+            followup_on = excluded.followup_on,
+            summary_encrypted = excluded.summary_encrypted,
+            updated_at = excluded.updated_at
+        """,
+        [
+            followup_data["id"],
+            followup_data["session_id"],
+            followup_data["followup_state"],
+            followup_data.get("followup_on"),
+            followup_data.get("summary_encrypted"),
+            followup_data["created_at"],
+            followup_data["updated_at"],
+        ],
+    )
+
+
+async def list_due_case_followups(limit: int = 12) -> list[dict]:
+    return await db.execute(
+        """
+        SELECT
+            cf.*,
+            s.status,
+            s.user_id,
+            s.identity_revealed,
+            s.created_at AS session_created_at,
+            u.anonymous_id
+        FROM case_followups cf
+        JOIN chat_sessions s ON s.id = cf.session_id
+        JOIN users u ON u.id = s.user_id
+        WHERE s.session_type = 'human'
+          AND s.status IN ('active', 'escalated')
+          AND (
+            cf.followup_state = 'today'
+            OR (cf.followup_on IS NOT NULL AND date(cf.followup_on) <= date('now'))
+          )
+        ORDER BY
+            CASE
+                WHEN cf.followup_state = 'today' THEN 0
+                ELSE 1
+            END,
+            COALESCE(cf.followup_on, cf.updated_at) ASC
+        LIMIT ?
+        """,
+        [limit],
+    )
+
+
 async def get_relax_content(content_type: str | None = None, limit: int = 20) -> list[dict]:
     if content_type:
         return await db.execute(
@@ -798,6 +963,69 @@ async def init_db() -> None:
         return
 
     await db.connect()
+    await db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS safety_plans (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL UNIQUE,
+            plan_encrypted TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """
+    )
+    await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_safety_plans_user_id ON safety_plans(user_id)"
+    )
+    await db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS micro_wins (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            content_encrypted TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """
+    )
+    await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_micro_wins_user_id ON micro_wins(user_id)"
+    )
+    await db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS coping_cards (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            title_encrypted TEXT NOT NULL,
+            content_encrypted TEXT NOT NULL,
+            category TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """
+    )
+    await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_coping_cards_user_id ON coping_cards(user_id)"
+    )
+    await db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS case_followups (
+            id TEXT PRIMARY KEY,
+            session_id TEXT NOT NULL UNIQUE,
+            followup_state TEXT NOT NULL,
+            followup_on TEXT,
+            summary_encrypted TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (session_id) REFERENCES chat_sessions(id) ON DELETE CASCADE
+        )
+        """
+    )
+    await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_case_followups_followup_on ON case_followups(followup_on)"
+    )
     logger.info(f"[DB] Database terhubung: {settings.turso_database_url}")
 
 

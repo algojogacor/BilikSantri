@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3 animate-fade-in-down">
+<div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-sage-100/20 bg-warmwhite/80 px-5 pt-10 pb-4 backdrop-blur-md animate-fade-in-down transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/85">
     <div class="flex items-center gap-3">
-        <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-2xl text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-sage-50 hover:shadow-lg active:scale-[0.98] dark:text-slate-300 dark:hover:bg-slate-800">
             <i class="ph ph-arrow-left text-xl"></i>
         </button>
         <div class="flex items-center gap-3">
@@ -11,10 +11,10 @@
                 <i class="ph-fill ph-chats-circle text-xl"></i>
             </div>
             <div>
-                <h2 class="text-sm font-bold text-sage-800 leading-tight">{{ app.counselor_label }}</h2>
+                <h2 class="text-sm font-bold leading-tight text-sage-800 dark:text-slate-50">{{ app.counselor_label }}</h2>
                 <div class="flex items-center gap-1.5" x-data="{ wsStatus: 'connecting' }">
                     <div class="w-1.5 h-1.5 rounded-full animate-pulse-soft" :class="wsStatus === 'connected' ? 'bg-sage-400' : 'bg-sand-400'"></div>
-                    <p class="text-[10px] text-sage-400 font-medium" x-text="wsStatus === 'connected' ? 'Tersambung' : 'Menyambungkan...'"></p>
+                    <p class="text-[10px] font-medium text-sage-400 dark:text-slate-400" x-text="wsStatus === 'connected' ? 'Tersambung' : 'Menyambungkan...'"></p>
                 </div>
             </div>
         </div>
@@ -25,7 +25,7 @@
 {% block content %}
 <div class="px-4 py-6 pb-24 flex flex-col gap-4" id="ws-chat-container">
     <div class="text-center mb-2 px-4 animate-fade-in">
-        <span class="text-[11px] bg-sage-50 text-sage-400 py-2.5 px-5 rounded-3xl font-medium leading-loose inline-block">
+        <span class="inline-block rounded-3xl bg-sage-50 px-5 py-2.5 text-[11px] font-medium leading-loose text-sage-400 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-300">
             Percakapan langsung dengan {{ app.counselor_label }}.<br>Segala interaksi bersifat anonim & aman 🍃
         </span>
     </div>
@@ -33,17 +33,17 @@
 {% endblock %}
 
 {% block bottom_nav %}
-<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20">
+<div class="absolute bottom-0 z-20 w-full border-t border-sage-100/20 bg-white/80 p-3 pb-safe backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/90">
     <!-- Reveal Identity -->
     <div class="flex justify-between items-center mb-2.5 px-1">
-        <button onclick="revealIdentity()" class="text-[10px] bg-lilac-50 text-lilac-400 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] hover:bg-lilac-100">
+        <button onclick="revealIdentity()" class="flex items-center gap-1.5 rounded-full bg-lilac-50 px-3 py-1.5 text-[10px] font-semibold text-lilac-400 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-lilac-100 hover:shadow-lg active:scale-[0.98] dark:bg-slate-900 dark:text-lilac-300 dark:hover:bg-slate-800">
             <i class="ph-fill ph-lock-key-open text-xs"></i> Izinkan {{ app.counselor_label }} Lihat Namaku
         </button>
     </div>
 
-    <form id="bk-chat-form" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
+    <form id="bk-chat-form" class="flex items-center gap-2 rounded-full border border-sage-100/30 bg-sage-50/60 p-1.5 pl-5 shadow-soft transition-all duration-300 focus-within:bg-white focus-within:ring-2 ring-sage-300/20 dark:border-slate-800/80 dark:bg-slate-900/85 dark:focus-within:bg-slate-900">
         <input type="text" id="ws-input" 
-               class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" 
+               class="flex-1 border-none bg-transparent py-2 text-sm text-sage-700 placeholder-sage-300 focus:outline-none dark:text-slate-100 dark:placeholder-slate-500" 
                placeholder="Ketik pesan..." required autocomplete="off">
         <button type="submit" 
                 class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         </div>
         <div class="flex w-full justify-start animate-fade-in-up" style="animation-delay: 0.15s">
-            <div class="max-w-[80%] rounded-3xl rounded-bl-lg px-5 py-3.5 shadow-sm text-sm bg-white/90 text-sage-700 border border-sage-100/30 leading-relaxed">
+            <div class="max-w-[80%] rounded-3xl rounded-bl-lg border border-sage-100/30 bg-white/90 px-5 py-3.5 text-sm leading-relaxed text-sage-700 shadow-sm dark:border-slate-800/70 dark:bg-slate-900/90 dark:text-slate-100">
                  <p>Waalaikumsalam, silakan. Kamu aman di sini 🍃</p>
             </div>
         </div>

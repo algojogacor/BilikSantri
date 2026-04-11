@@ -12,6 +12,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, WebSocket, WebSocketDisconnect
 
+from backend.config import settings
 from backend.dependencies import require_daily_checkin, get_current_user_ws, get_current_user
 from backend.database import AuditAction, db, write_audit_log
 from backend.models.chat import ChatMessageRequest, ChatSessionResponse, ChatMessageResponse
@@ -37,6 +38,41 @@ def _serialize_messages(msg_rows: list[dict]) -> list[ChatMessageResponse]:
             )
         )
     return messages
+
+
+async def _get_open_escalation_reason(user_id: str) -> str | None:
+    row = await db.execute_one(
+        """
+        SELECT trigger_reason
+        FROM escalations
+        WHERE user_id = ? AND status IN ('pending', 'in_progress')
+        ORDER BY notified_at DESC
+        LIMIT 1
+        """,
+        [user_id],
+    )
+    return row["trigger_reason"] if row else None
+
+
+def _build_ai_opening_message(user_context: str, escalation_reason: str | None) -> str:
+    if escalation_reason:
+        return (
+            "Assalamualaikum, aku siap menemanimu pelan-pelan hari ini. "
+            "Beberapa hari terakhir tampaknya cukup berat. "
+            "Kalau kamu bersedia, ceritakan bagian yang paling menekan untukmu sekarang."
+        )
+
+    if user_context and user_context != "Belum ada riwayat informasi untuk santri ini.":
+        return (
+            "Assalamualaikum, senang bisa menemanimu lagi. "
+            "Aku masih ingat garis besar ceritamu, jadi kita tidak perlu mulai dari nol. "
+            "Apa yang paling ingin kamu bahas hari ini?"
+        )
+
+    return (
+        "Assalamualaikum, aku hadir untuk mendengarkanmu dengan tenang dan tanpa menghakimi. "
+        "Kamu boleh mulai dari hal yang paling terasa di hati hari ini."
+    )
 
 
 @router.post("/session", response_model=ChatSessionResponse)
@@ -77,6 +113,13 @@ async def create_or_get_session(
 
     # Ambil context untuk diinjeksi
     context_text = await get_santri_context(user_id)
+    escalation_reason = await _get_open_escalation_reason(user_id)
+    if escalation_reason:
+        context_text = (
+            f"{context_text}\n\n"
+            f"[Catatan sistem: santri sedang berada dalam perhatian khusus karena {escalation_reason}. "
+            "Awali percakapan dengan lebih proaktif, lembut, dan arahkan ke dukungan manusia bila perlu.]"
+        )
 
     await db.execute(
         """
@@ -86,13 +129,27 @@ async def create_or_get_session(
         [sess_id, user_id, context_text, now]
     )
 
+    opening_message = _build_ai_opening_message(context_text, escalation_reason)
+    await db.execute(
+        """
+        INSERT INTO messages (id, session_id, sender_role, content_encrypted, is_read, created_at)
+        VALUES (?, ?, 'ai', ?, 0, ?)
+        """,
+        [str(uuid.uuid4()), sess_id, encrypt_text(opening_message), now]
+    )
+
+    msg_rows = await db.execute(
+        "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+        [sess_id]
+    )
+
     return ChatSessionResponse(
         id=sess_id,
         session_type="ai",
         status="active",
         created_at=now,
         closed_at=None,
-        messages=[]
+        messages=_serialize_messages(msg_rows)
     )
 
 
@@ -288,6 +345,13 @@ async def send_message_ai(
 
     # 4. Ambil konteks user
     user_context = await get_santri_context(user_id)
+    escalation_reason = await _get_open_escalation_reason(user_id)
+    if escalation_reason:
+        user_context = (
+            f"{user_context}\n\n"
+            f"[Catatan sistem: santri sedang berada dalam perhatian khusus karena {escalation_reason}. "
+            "Tanyakan keadaan hari ini dengan lebih proaktif dan arahkan ke bantuan manusia bila perlu.]"
+        )
 
     # 5. Panggil LLM
     try:
@@ -362,10 +426,15 @@ async def close_session(
         [now, session_id]
     )
 
-    # Background summarization
-    background_tasks.add_task(background_summarize_session, user_id, session_id)
+    if settings.ai_context_update_trigger == "session_end":
+        background_tasks.add_task(background_summarize_session, user_id, session_id)
 
-    return {"detail": "Sesi ditutup. Bot sedang menganalisis catatan baru."}
+    detail = (
+        "Sesi ditutup. Bot sedang merangkum catatan baru."
+        if settings.ai_context_update_trigger == "session_end"
+        else "Sesi ditutup. Ringkasan konteks akan diselaraskan oleh scheduler harian."
+    )
+    return {"detail": detail}
 
 
 @router.post("/sessions/{session_id}/close-human")

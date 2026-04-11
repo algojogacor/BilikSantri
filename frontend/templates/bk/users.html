@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
-    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md border-b border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 flex items-center gap-4">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-arrow-left text-xl"></i>
     </button>
     <div>
-        <h2 class="text-lg font-bold text-sage-800">Manajemen Pengguna</h2>
-        <p class="text-xs text-sage-400">
+        <h2 class="text-lg font-bold text-sage-800 dark:text-slate-100">Manajemen Pengguna</h2>
+        <p class="text-xs text-sage-400 dark:text-slate-400">
             {% if user.role == 'admin' %}
             Tambah, import, reset password, dan kelola status akun
             {% else %}
@@ -20,31 +20,40 @@
 
 {% block content %}
 <div class="px-6 py-6 pb-28 space-y-5" x-data="userAdmin()" x-init="init()">
-    <div class="bg-white/90 border border-sage-100/40 rounded-3xl p-5 shadow-soft animate-fade-in-up">
-        <div class="mb-4 rounded-2xl bg-sage-50/70 border border-sage-100/40 px-4 py-3">
-            <p class="text-sm font-semibold text-sage-700">
+    <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft animate-fade-in-up">
+        <div class="mb-4 rounded-2xl bg-sage-50 dark:bg-slate-800/80 border border-sage-100/40 dark:border-slate-800/70 px-4 py-3">
+            <p class="text-sm font-semibold text-sage-700 dark:text-slate-100">
                 {% if user.role == 'admin' %}
                 Buat akun santri, {{ app.counselor_label|lower }}, atau admin baru dari sini.
                 {% else %}
                 Buat akun santri atau {{ app.counselor_label|lower }} baru dari sini.
                 {% endif %}
             </p>
-            <p class="text-xs text-sage-400 mt-1">Pola yang aman: petugas membuat akun dengan password sementara, lalu pemilik akun langsung menggantinya sendiri di halaman profil setelah login pertama.</p>
+            <p class="text-xs text-sage-400 dark:text-slate-400 mt-1">Pola yang aman: petugas membuat akun dengan password sementara, lalu pemilik akun langsung menggantinya sendiri di halaman profil setelah login pertama.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-3">
-            <input x-model="form.display_name" type="text" placeholder="Nama lengkap" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
-            <input x-model="form.username" type="text" placeholder="Username / NIS" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
-            <input x-model="form.password" type="text" placeholder="Password sementara" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
-            <select x-model="form.role" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <input x-model="form.display_name" type="text" placeholder="Nama lengkap" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <input x-model="form.username" type="text" placeholder="Username / NIS" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <div class="md:col-span-2 rounded-3xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-900/50 p-3">
+                <div class="flex flex-col gap-3 md:flex-row md:items-center">
+                    <input x-model="form.password" type="text" placeholder="Password sementara" class="flex-1 rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+                    <div class="flex gap-2">
+                        <button @click="generateTempPassword()" type="button" class="px-4 py-3 rounded-2xl bg-babyblue-50 dark:bg-sky-500/10 text-babyblue-500 dark:text-sky-200 text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Generate</button>
+                        <button @click="copyTempPassword()" type="button" class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-950/80 text-sage-600 dark:text-slate-200 text-sm font-semibold border border-sage-100/50 dark:border-slate-800/80 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Copy</button>
+                    </div>
+                </div>
+                <p class="text-[11px] text-sage-400 dark:text-slate-400 mt-2 px-1">Gunakan password sementara yang acak, lalu minta pemilik akun langsung menggantinya setelah login pertama.</p>
+            </div>
+            <select x-model="form.role" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
                 <option value="santri">Santri</option>
                 <option value="bk">Guru BK</option>
                 {% if user.role == 'admin' %}
                 <option value="admin">Admin</option>
                 {% endif %}
             </select>
-            <input x-model="form.class_or_room" type="text" placeholder="Kelas / kamar" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
-            <select x-model="form.cohort_id" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <input x-model="form.class_or_room" type="text" placeholder="Kelas / kamar" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <select x-model="form.cohort_id" class="rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
                 <option value="">Pilih cohort</option>
                 <template x-for="cohort in cohorts" :key="cohort.id">
                     <option :value="cohort.id" x-text="cohort.label"></option>
@@ -54,7 +63,7 @@
 
         <div class="mt-4 flex flex-wrap gap-2">
             <button @click="createUser()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Tambah Akun</button>
-            <label class="px-5 py-3 rounded-2xl bg-white border border-sage-100/40 text-sm font-semibold text-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] cursor-pointer">
+            <label class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-sage-100/40 dark:border-slate-800/80 text-sm font-semibold text-sage-600 dark:text-slate-200 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] cursor-pointer">
                 Import CSV
                 <input type="file" class="hidden" accept=".csv" @change="importCsv($event)">
             </label>
@@ -62,30 +71,30 @@
     </div>
 
     <div class="flex gap-3 animate-fade-in-up" style="animation-delay: 0.08s">
-        <input x-model="search" @input.debounce.300ms="fetchUsers()" type="text" placeholder="Cari username / anonymous ID..." class="flex-1 rounded-2xl border border-sage-100/50 bg-white/80 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+        <input x-model="search" @input.debounce.300ms="fetchUsers()" type="text" placeholder="Cari username / anonymous ID..." class="flex-1 rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
         {% if user.role == 'admin' %}
-        <button @click="bulkDelete()" class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-600 text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Hapus Terpilih</button>
+        <button @click="bulkDelete()" class="px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-300 text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Hapus Terpilih</button>
         {% endif %}
     </div>
 
     <div class="space-y-3 animate-fade-in-up" style="animation-delay: 0.16s">
         <template x-for="userItem in users" :key="userItem.id">
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft">
                 <div class="flex items-start gap-4">
-                    <input type="checkbox" x-model="selected" :value="userItem.id" class="mt-1 rounded text-sage-500">
+                    <input type="checkbox" x-model="selected" :value="userItem.id" class="mt-1 rounded text-sage-500 dark:text-slate-300">
                     <div class="flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h4 class="font-bold text-sage-800" x-text="userItem.display_name"></h4>
-                            <span class="text-[10px] px-2.5 py-1 rounded-full bg-sage-50 text-sage-400 uppercase tracking-[0.22em]" x-text="userItem.role"></span>
-                            <span x-show="!userItem.is_active" class="text-[10px] px-2.5 py-1 rounded-full bg-rose-50 text-rose-500 uppercase tracking-[0.22em]">Grace Period</span>
+                            <h4 class="font-bold text-sage-800 dark:text-slate-100" x-text="userItem.display_name"></h4>
+                            <span class="text-[10px] px-2.5 py-1 rounded-full bg-sage-50 dark:bg-slate-900/85 text-sage-400 dark:text-slate-300 uppercase tracking-[0.22em]" x-text="userItem.role"></span>
+                            <span x-show="!userItem.is_active" class="text-[10px] px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-300 uppercase tracking-[0.22em]">Grace Period</span>
                         </div>
-                        <p class="text-xs text-sage-400 mt-1" x-text="userItem.username + ' - ' + (userItem.cohort_label || 'Tanpa cohort')"></p>
-                        <p class="text-xs text-sage-300 mt-1" x-text="userItem.class_or_room || 'Tanpa label kelas/kamar'"></p>
+                        <p class="text-xs text-sage-400 dark:text-slate-400 mt-1" x-text="userItem.username + ' - ' + (userItem.cohort_label || 'Tanpa cohort')"></p>
+                        <p class="text-xs text-sage-300 dark:text-slate-500 mt-1" x-text="userItem.class_or_room || 'Tanpa label kelas/kamar'"></p>
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <button @click="resetPassword(userItem)" class="px-3 py-2 rounded-full bg-babyblue-50 text-babyblue-400 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Reset Password</button>
+                            <button @click="resetPassword(userItem)" class="px-3 py-2 rounded-full bg-babyblue-50 dark:bg-sky-500/10 text-babyblue-400 dark:text-sky-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Reset Password</button>
+                            <button @click="softDelete(userItem)" x-show="userItem.is_active && (currentRole === 'admin' || userItem.role === 'santri')" class="px-3 py-2 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-300 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Soft Delete</button>
                             {% if user.role == 'admin' %}
-                            <button @click="softDelete(userItem)" x-show="userItem.is_active" class="px-3 py-2 rounded-full bg-rose-50 text-rose-500 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Soft Delete</button>
-                            <button @click="restoreUser(userItem)" x-show="!userItem.is_active" class="px-3 py-2 rounded-full bg-sage-50 text-sage-500 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Pulihkan</button>
+                            <button @click="restoreUser(userItem)" x-show="!userItem.is_active" class="px-3 py-2 rounded-full bg-sage-50 dark:bg-slate-900/85 text-sage-500 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Pulihkan</button>
                             {% endif %}
                         </div>
                     </div>
@@ -146,6 +155,25 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        generateTempPassword() {
+            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+            this.form.password = Array.from({ length: 12 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+            showToast({ message: 'Password sementara baru dibuat.', type: 'success', duration: 1600 });
+        },
+
+        async copyTempPassword() {
+            if (!this.form.password) {
+                showToast({ message: 'Belum ada password yang bisa disalin.', type: 'info' });
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(this.form.password);
+                showToast({ message: 'Password sementara disalin.', type: 'success', duration: 1600 });
+            } catch (error) {
+                showToast({ message: 'Browser tidak mengizinkan menyalin otomatis.', type: 'error' });
+            }
+        },
+
         async importCsv(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -177,8 +205,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         async softDelete(userItem) {
-            if (this.currentRole !== 'admin') {
-                showToast({ message: 'Soft delete hanya tersedia untuk admin.', type: 'info' });
+            if (this.currentRole !== 'admin' && userItem.role !== 'santri') {
+                showToast({ message: 'Guru BK hanya dapat soft delete satu akun santri per aksi.', type: 'info' });
                 return;
             }
             if (!confirm(`Soft delete akun ${userItem.display_name}?`)) return;
@@ -222,3 +250,5 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 {% endblock %}
+
+

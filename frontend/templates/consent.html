@@ -2,25 +2,25 @@
 
 {% block content %}
 <div class="min-h-full flex items-center justify-center px-6 py-12">
-    <div class="w-full max-w-xl bg-white/90 border border-sage-100/40 rounded-4xl shadow-float p-8 md:p-10 animate-fade-in-up">
-        <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-sage-300 to-sage-500 text-white flex items-center justify-center shadow-glow mb-6">
+    <div class="w-full max-w-xl rounded-4xl border border-sage-100/40 bg-white/90 p-8 shadow-float animate-fade-in-up transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/90 md:p-10">
+        <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-sage-300 to-sage-500 text-white shadow-glow">
             <i class="ph-fill ph-shield-checkered text-3xl"></i>
         </div>
-        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-sage-400 mb-3">Persetujuan Awal</p>
-        <h1 class="text-3xl font-extrabold text-sage-800 leading-tight">Sebelum kita mulai, mari samakan batas privasi.</h1>
-        <div class="mt-6 space-y-4 text-sm leading-loose text-sage-600">
+        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-sage-400 dark:text-slate-400">Persetujuan Awal</p>
+        <h1 class="text-3xl font-extrabold leading-tight text-sage-800 dark:text-slate-50">Sebelum kita mulai, mari samakan batas privasi.</h1>
+        <div class="mt-6 space-y-4 text-sm leading-loose text-sage-600 dark:text-slate-300">
             <p>{{ app.name }} menjaga anonimitas {{ app.user_label|lower }} saat berbicara dengan {{ app.counselor_label }}. Isi jurnal pribadi tetap terenkripsi dan tidak ditampilkan ke konselor.</p>
             <p>Jika sistem mendeteksi pola mood yang berisiko selama beberapa hari, tiket perhatian khusus bisa dibuat otomatis agar {{ app.counselor_label|lower }} dapat merespons lebih cepat.</p>
             <p>AI di aplikasi ini bersifat suportif, bukan alat diagnosis medis. Untuk kondisi yang berat atau mendesak, tetap prioritaskan bantuan manusia secara langsung.</p>
         </div>
 
-        <div class="mt-8 bg-sage-50/70 border border-sage-100/40 rounded-3xl p-5 text-sm text-sage-500 leading-loose">
+        <div class="mt-8 rounded-3xl border border-sage-100/40 bg-sage-50/70 p-5 text-sm leading-loose text-sage-500 transition-colors duration-300 dark:border-slate-800/70 dark:bg-slate-900/80 dark:text-slate-300">
             Dengan melanjutkan, kamu memahami cara kerja anonimitas, batas AI, dan prosedur eskalasi aman di {{ app.name }}.
         </div>
 
         <form action="/consent/accept" method="post" class="mt-8 flex flex-col sm:flex-row gap-3">
-            <a href="/logout" class="flex-1 text-center bg-sand-100/80 hover:bg-sand-200/70 text-sage-700 font-semibold py-4 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Keluar Dulu</a>
-            <button type="submit" class="flex-1 bg-gradient-to-r from-sage-400 to-sage-500 text-white font-semibold py-4 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <a href="/logout" class="flex-1 rounded-2xl bg-sand-100/80 py-4 text-center font-semibold text-sage-700 transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-sand-200/70 hover:shadow-lg active:scale-[0.98] dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Keluar Dulu</a>
+            <button type="submit" class="flex-1 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 py-4 font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
                 Saya Paham, Lanjutkan
             </button>
         </form>

@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ app.name }}</title>
+    <script>
+        (() => {
+            const storedTheme = localStorage.getItem('biliksantri-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const dark = storedTheme ? storedTheme === 'dark' : prefersDark;
+            document.documentElement.classList.toggle('dark', dark);
+            window.__appThemeDark = dark;
+        })();
+    </script>
     
     <!-- Google Fonts: Plus Jakarta Sans — warm, modern, non-robotic -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +23,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -136,6 +146,13 @@
             background-color: #FAFAF7;
             color: #3b4a3b;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 300ms ease, color 300ms ease;
+        }
+        html { color-scheme: light; }
+        html.dark { color-scheme: dark; }
+        html.dark body {
+            background-color: #020617;
+            color: #e2e8f0;
         }
         
         /* ── Scrollbar — invisible for clean feel ── */
@@ -146,6 +163,7 @@
         .calm-scrollbar::-webkit-scrollbar { width: 4px; }
         .calm-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .calm-scrollbar::-webkit-scrollbar-thumb { background: #d0ddd0; border-radius: 100px; }
+        html.dark .calm-scrollbar::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.72); }
         
         /* ── HTMX Loading ── */
         .htmx-indicator { opacity: 0; transition: opacity 300ms ease-in; }
@@ -153,6 +171,7 @@
         
         /* ── Selection ── */
         ::selection { background: #d0ddd0; color: #323e32; }
+        html.dark ::selection { background: rgba(148, 163, 184, 0.35); color: #f8fafc; }
         
         /* ── Organic shape decorators ── */
         .organic-blob {
@@ -189,6 +208,26 @@
         }
         .line-clamp-3 { -webkit-line-clamp: 3; }
         .line-clamp-5 { -webkit-line-clamp: 5; }
+        html.dark .shadow-soft,
+        html.dark .shadow-float,
+        html.dark .shadow-glow {
+            box-shadow: 0 18px 48px -28px rgba(2, 6, 23, 0.85) !important;
+        }
+        .theme-toggle-button {
+            transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+        }
+        .theme-toggle-button:hover {
+            transform: translateY(-2px);
+        }
+        .theme-toggle-button:active {
+            transform: scale(0.98);
+        }
+        .theme-toggle-icon {
+            transition: transform 300ms ease, opacity 300ms ease;
+        }
+        .theme-toggle-button:hover .theme-toggle-icon {
+            transform: rotate(-8deg) scale(1.06);
+        }
 
         @media (prefers-reduced-motion: reduce) {
             .organic-blob,
@@ -197,6 +236,10 @@
             .animate-pulse-soft,
             .animate-wave {
                 animation: none !important;
+            }
+            .theme-toggle-button,
+            .theme-toggle-icon {
+                transition: none !important;
             }
 
             .htmx-swap-enter,
@@ -220,6 +263,18 @@
         };
 
         document.addEventListener('alpine:init', () => {
+            Alpine.store('theme', {
+                dark: window.__appThemeDark === true,
+                setTheme(value) {
+                    this.dark = !!value;
+                    document.documentElement.classList.toggle('dark', this.dark);
+                    localStorage.setItem('biliksantri-theme', this.dark ? 'dark' : 'light');
+                },
+                toggle() {
+                    this.setTheme(!this.dark);
+                }
+            });
+
             Alpine.data('appShell', () => ({
                 toasts: [],
                 toastCounter: 0,
@@ -286,10 +341,10 @@
         };
     </script>
 </head>
-<body x-data="appShell()" class="antialiased min-h-screen flex justify-center bg-[#FAFAF7] md:bg-sage-50/30 overflow-x-hidden">
+<body x-data="appShell()" class="antialiased min-h-screen flex justify-center bg-[#FAFAF7] md:bg-sage-50/30 dark:bg-slate-950 overflow-x-hidden">
 
     <!-- App Shell — Mobile-first, scales to desktop -->
-    <div class="w-full md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-warmwhite min-h-screen shadow-float relative flex flex-col overflow-hidden md:rounded-4xl md:my-6 md:h-[94vh] md:min-h-0 md:border md:border-sage-100/40">
+    <div class="w-full md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-warmwhite dark:bg-slate-950 dark:text-slate-100 min-h-screen shadow-float relative flex flex-col overflow-hidden transition-colors duration-300 md:rounded-4xl md:my-6 md:h-[94vh] md:min-h-0 md:border md:border-sage-100/40 dark:md:border-slate-800/70">
         
         <!-- Header Slot -->
         {% block header %}{% endblock %}
@@ -318,17 +373,17 @@
                 x-transition:leave-end="opacity-0 -translate-y-3"
                 class="pointer-events-auto overflow-hidden rounded-2xl border shadow-float backdrop-blur-md"
                 :class="toast.type === 'error'
-                    ? 'border-rose-200/70 bg-rose-50/95 text-rose-700'
+                    ? 'border-rose-200/70 bg-rose-50/95 text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/90 dark:text-rose-100'
                     : toast.type === 'success'
-                        ? 'border-sage-200/70 bg-white/95 text-sage-700'
-                        : 'border-sand-200/70 bg-sand-50/95 text-sage-700'">
+                        ? 'border-sage-200/70 bg-white/95 text-sage-700 dark:border-sage-800/60 dark:bg-slate-900/95 dark:text-sage-100'
+                        : 'border-sand-200/70 bg-sand-50/95 text-sage-700 dark:border-slate-800/70 dark:bg-slate-900/95 dark:text-slate-100'">
                 <div class="flex items-start gap-3 px-4 py-3.5">
                     <div class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-2xl text-sm"
                          :class="toast.type === 'error'
-                            ? 'bg-rose-100 text-rose-500'
+                            ? 'bg-rose-100 text-rose-500 dark:bg-rose-900/70 dark:text-rose-100'
                             : toast.type === 'success'
-                                ? 'bg-sage-100 text-sage-500'
-                                : 'bg-sand-100 text-sage-500'">
+                                ? 'bg-sage-100 text-sage-500 dark:bg-sage-900/60 dark:text-sage-100'
+                                : 'bg-sand-100 text-sage-500 dark:bg-slate-800 dark:text-slate-100'">
                         <span x-text="toast.type === 'error' ? '!' : toast.type === 'success' ? 'OK' : 'i'"></span>
                     </div>
                     <div class="flex-1 text-sm leading-relaxed" x-text="toast.message"></div>

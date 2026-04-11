@@ -1,0 +1,196 @@
+﻿{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md border-b border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 flex items-center gap-4">
+    <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800 dark:text-slate-100">Riwayat Curhat</h2>
+        <p class="text-xs text-sage-400 dark:text-slate-400">Lihat sesi yang pernah kamu buka dan lanjutkan saat kamu siap.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-5" x-data="historyPage()" x-init="init()">
+    <div class="bg-gradient-to-br from-babyblue-50 via-white to-sand-100 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 border border-sage-100/40 dark:border-slate-800/70 rounded-4xl p-6 shadow-soft animate-fade-in-up transition-colors duration-300">
+        <p class="text-xs uppercase tracking-[0.25em] text-sage-400 dark:text-slate-400 font-semibold">Conversation Memory</p>
+        <h3 class="text-2xl font-extrabold text-sage-800 dark:text-slate-100 mt-2">Semua ruang bicaramu tersusun rapi.</h3>
+        <p class="text-sm text-sage-500 dark:text-slate-300 mt-3 leading-loose">Kamu bisa melihat status sesi, membaca kembali percakapan sebelumnya, lalu memutuskan apakah ingin melanjutkan dengan AI atau {{ app.counselor_label }}.</p>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar animate-fade-in-up" style="animation-delay: 0.06s">
+        <template x-for="tab in tabs" :key="tab.value">
+            <button @click="activeTab = tab.value; applyFilter()" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]"
+                    :class="activeTab === tab.value ? 'bg-sage-700 text-white' : 'bg-white/80 dark:bg-slate-900/85 border border-sage-100/40 dark:border-slate-800/70 text-sage-500 dark:text-slate-300'">
+                <span x-text="tab.label"></span>
+            </button>
+        </template>
+    </div>
+
+    <div class="space-y-3 animate-fade-in-up" style="animation-delay: 0.12s">
+        <template x-if="filteredSessions.length === 0">
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-8 text-center text-sage-400 dark:text-slate-400">
+                <i class="ph ph-chat-centered-dots text-3xl block mb-3"></i>
+                <p class="text-sm font-medium">Belum ada sesi untuk filter ini.</p>
+            </div>
+        </template>
+
+        <template x-for="item in filteredSessions" :key="item.id">
+            <button @click="openDetail(item)" class="w-full text-left bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center"
+                         :class="item.session_type === 'ai' ? 'bg-babyblue-50 dark:bg-sky-500/10 text-babyblue-300 dark:text-sky-200' : 'bg-sage-50 dark:bg-slate-900/85 text-sage-500 dark:text-slate-200'">
+                        <i class="ph-fill text-2xl" :class="item.session_type === 'ai' ? 'ph-robot' : 'ph-chats-circle'"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h4 class="font-bold text-sage-800 dark:text-slate-100" x-text="item.session_type === 'ai' ? 'Teman AI' : '{{ app.counselor_label }}'"></h4>
+                            <span class="text-[10px] px-2.5 py-1 rounded-full uppercase tracking-[0.18em]"
+                                  :class="item.status === 'active' ? 'bg-sage-50 dark:bg-slate-900/85 text-sage-500 dark:text-slate-200' : item.status === 'escalated' ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-300' : 'bg-sand-100 dark:bg-slate-950/80 text-sage-600 dark:text-slate-200'"
+                                  x-text="statusLabel(item.status)"></span>
+                            <span x-show="item.session_type === 'human' && item.identity_revealed" class="text-[10px] px-2.5 py-1 rounded-full bg-lilac-50 dark:bg-lilac-500/10 text-lilac-500 dark:text-lilac-200 uppercase tracking-[0.18em]">Identitas Terungkap</span>
+                        </div>
+                        <p class="text-xs text-sage-400 dark:text-slate-400 mt-2 leading-loose line-clamp-3" x-text="item.last_message || 'Belum ada pesan terakhir.'"></p>
+                        <p class="text-[11px] text-sage-300 dark:text-slate-500 mt-3" x-text="formatDate(item.created_at)"></p>
+                    </div>
+                </div>
+            </button>
+        </template>
+    </div>
+
+    <div x-cloak x-show="detailOpen" class="fixed inset-0 z-40 flex items-end justify-center">
+        <div class="absolute inset-0 bg-sage-950/35 backdrop-blur-sm" @click="detailOpen=false"></div>
+        <div x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 translate-y-8"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 translate-y-6"
+             class="relative z-10 w-full max-w-2xl max-h-[78vh] overflow-y-auto no-scrollbar rounded-t-[2rem] bg-warmwhite dark:bg-slate-950 px-6 pt-6 pb-8 shadow-float transition-colors duration-300">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 dark:text-slate-500 font-semibold" x-text="selectedSession.session_type === 'ai' ? 'Teman AI' : '{{ app.counselor_label }}'"></p>
+                    <h3 class="text-xl font-extrabold text-sage-800 dark:text-slate-100 mt-2">Detail Sesi</h3>
+                    <p class="text-xs text-sage-400 dark:text-slate-400 mt-2" x-text="selectedSession.created_at ? formatDate(selectedSession.created_at) : ''"></p>
+                </div>
+                <button @click="detailOpen=false" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 text-sage-500 dark:text-slate-200 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+                <button @click="continueSession()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                    <span x-text="selectedSession.status === 'active' || selectedSession.status === 'escalated' ? 'Lanjutkan Sesi' : 'Mulai Lagi'"></span>
+                </button>
+                <span class="px-4 py-2.5 rounded-full bg-sand-100 dark:bg-slate-950/80 text-sage-600 dark:text-slate-200 text-xs font-semibold" x-text="statusLabel(selectedSession.status || 'closed')"></span>
+            </div>
+
+            <div class="mt-6 space-y-3">
+                <template x-for="msg in detailMessages" :key="msg.id">
+                    <div class="flex w-full" :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
+                        <div class="max-w-[84%] rounded-3xl px-5 py-3.5 shadow-sm text-sm leading-relaxed"
+                             :class="msg.sender === 'user' ? 'bg-gradient-to-br from-sage-400 to-sage-500 text-white rounded-br-lg' : 'bg-sage-50 dark:bg-slate-900/85 text-sage-700 dark:text-slate-100 border border-sage-100/30 dark:border-slate-800/70 rounded-bl-lg'">
+                            <p class="whitespace-pre-wrap" x-text="msg.content"></p>
+                            <span class="text-[10px] block mt-2 opacity-60 text-right" x-text="formatTime(msg.created_at)"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('historyPage', () => ({
+        tabs: [
+            { value: 'all', label: 'Semua' },
+            { value: 'ai', label: 'AI' },
+            { value: 'human', label: '{{ app.counselor_label }}' },
+            { value: 'active', label: 'Aktif' },
+        ],
+        activeTab: 'all',
+        sessions: [],
+        filteredSessions: [],
+        detailOpen: false,
+        selectedSession: {},
+        detailMessages: [],
+
+        async init() {
+            await this.fetchSessions();
+        },
+
+        async fetchSessions() {
+            const res = await fetch('/api/chat/sessions');
+            if (!res.ok) return;
+            this.sessions = await res.json();
+            this.applyFilter();
+        },
+
+        applyFilter() {
+            if (this.activeTab === 'all') {
+                this.filteredSessions = this.sessions;
+                return;
+            }
+            if (this.activeTab === 'active') {
+                this.filteredSessions = this.sessions.filter((item) => item.status === 'active' || item.status === 'escalated');
+                return;
+            }
+            this.filteredSessions = this.sessions.filter((item) => item.session_type === this.activeTab);
+        },
+
+        async openDetail(item) {
+            this.selectedSession = item;
+            this.detailMessages = [];
+            this.detailOpen = true;
+            const res = await fetch(`/api/chat/sessions/${item.id}`);
+            if (res.ok) {
+                const data = await res.json();
+                this.detailMessages = data.messages || [];
+                this.selectedSession = { ...item, ...data };
+            }
+        },
+
+        continueSession() {
+            const target = this.selectedSession.session_type === 'ai' ? '/santri/chat/ai' : '/santri/chat/bk';
+            window.location.href = target;
+        },
+
+        statusLabel(status) {
+            if (status === 'active') return 'Aktif';
+            if (status === 'escalated') return 'Perlu Tindak Lanjut';
+            return 'Selesai';
+        },
+
+        formatDate(iso) {
+            return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        },
+
+        formatTime(iso) {
+            return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+    }));
+});
+</script>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/30 dark:border-slate-800/80 transition-colors duration-300 px-6 py-4 flex justify-around items-center z-20 pb-safe">
+    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[10px] font-medium">Beranda</span>
+    </a>
+    <a href="/santri/history" class="flex flex-col items-center gap-1.5 text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph-fill ph-timer text-2xl"></i>
+        <span class="text-[10px] font-semibold">Riwayat</span>
+    </a>
+    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-user text-2xl"></i>
+        <span class="text-[10px] font-medium">Profil</span>
+    </a>
+</div>
+{% endblock %}
+
+

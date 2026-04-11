@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center gap-3 animate-fade-in-down">
-    <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 dark:border-slate-800/70 flex items-center gap-3 animate-fade-in-down">
+    <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 dark:text-slate-300 hover:bg-sage-50 dark:bg-slate-900/85 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-arrow-left text-xl"></i>
     </button>
     <div class="flex items-center gap-3">
@@ -10,8 +10,8 @@
             <i class="ph-fill ph-robot text-xl"></i>
         </div>
         <div>
-            <h2 class="text-sm font-bold text-sage-800 leading-tight">Bilik Curhat AI</h2>
-            <p class="text-[11px] text-sage-400 font-medium">Teman Virtual Islami ✨</p>
+            <h2 class="text-sm font-bold text-sage-800 dark:text-slate-100 leading-tight">Bilik Curhat AI</h2>
+            <p class="text-[11px] text-sage-400 dark:text-slate-400 font-medium">Teman Virtual Islami ✨</p>
         </div>
     </div>
 </div>
@@ -21,12 +21,12 @@
 <div class="px-4 py-6 pb-24 flex flex-col gap-4" x-data="aiChat()" x-init="initChat" @send-ai-msg.window="sendMessage($event.detail)" @close-ai-session.window="closeCurrentSession()">
     
     <div class="text-center mb-2 animate-fade-in">
-        <span class="text-[11px] bg-sage-50 text-sage-400 py-1.5 px-4 rounded-full font-medium">Sesi dimulai: Hari Ini</span>
+        <span class="text-[11px] bg-sage-50 dark:bg-slate-900/85 text-sage-400 dark:text-slate-300 py-1.5 px-4 rounded-full font-medium">Sesi dimulai: Hari Ini</span>
     </div>
 
     <div class="flex flex-wrap gap-2 animate-fade-in-up">
         <template x-for="starter in starters" :key="starter">
-            <button @click="sendMessage(starter)" class="px-3 py-2 rounded-full bg-white/80 border border-sage-100/40 text-xs text-sage-500 font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="starter"></button>
+            <button @click="sendMessage(starter)" class="px-3 py-2 rounded-full bg-white/80 dark:bg-slate-900/85 border border-sage-100/40 dark:border-slate-800/70 text-xs text-sage-500 dark:text-slate-300 font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="starter"></button>
         </template>
     </div>
 
@@ -36,10 +36,10 @@
             <div class="max-w-[80%] px-5 py-3.5 shadow-sm text-sm leading-relaxed"
                  :class="msg.sender === 'user' 
                      ? 'bg-gradient-to-br from-sage-400 to-sage-500 text-white rounded-3xl rounded-br-lg' 
-                     : 'bg-white/90 text-sage-700 border border-sage-100/30 rounded-3xl rounded-bl-lg'">
+                     : 'bg-white/90 dark:bg-slate-900/90 text-sage-700 dark:text-slate-100 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl rounded-bl-lg'">
                  <p class="whitespace-pre-wrap" x-text="msg.content"></p>
                  <span class="text-[10px] block mt-2 opacity-60 text-right" 
-                       :class="msg.sender === 'user' ? 'text-sage-100' : 'text-sage-300'"
+                       :class="msg.sender === 'user' ? 'text-sage-100' : 'text-sage-300 dark:text-slate-500'"
                        x-text="formatTime(msg.created_at)"></span>
             </div>
         </div>
@@ -55,7 +55,7 @@
         x-transition:leave-start="opacity-100 translate-y-0"
         x-transition:leave-end="opacity-0 translate-y-2"
         class="flex w-full justify-start">
-         <div class="bg-sage-50/95 border border-sage-100/60 rounded-3xl rounded-bl-lg px-5 py-4 shadow-soft flex gap-1.5 items-center">
+         <div class="bg-sage-50 dark:bg-slate-900/95 border border-sage-100/60 rounded-3xl rounded-bl-lg px-5 py-4 shadow-soft flex gap-1.5 items-center">
             <span class="sr-only">Gemini sedang berpikir</span>
             <div class="w-2.5 h-2.5 bg-sage-300 rounded-full animate-wave"></div>
             <div class="w-2.5 h-2.5 bg-sage-300 rounded-full animate-wave" style="animation-delay: 0.18s"></div>
@@ -68,13 +68,13 @@
 {% endblock %}
 
 {% block bottom_nav %}
-<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20" x-data="{ localTextInput: '' }">
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 p-3 pb-safe z-20" x-data="{ localTextInput: '' }">
     <div class="flex justify-end mb-2">
-        <button type="button" @click="window.dispatchEvent(new CustomEvent('close-ai-session'))" class="text-[11px] px-3 py-1.5 rounded-full bg-sand-100 text-sage-600 font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Tutup Sesi</button>
+        <button type="button" @click="window.dispatchEvent(new CustomEvent('close-ai-session'))" class="text-[11px] px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-950/80 text-sage-600 dark:text-slate-200 font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Tutup Sesi</button>
     </div>
-    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-ai-msg', { detail: localTextInput })); localTextInput=''" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
+    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-ai-msg', { detail: localTextInput })); localTextInput=''" class="flex items-center gap-2 rounded-full bg-sage-50 dark:bg-slate-900/85 p-1.5 pl-5 border border-sage-100/30 dark:border-slate-800/80 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-300">
         <input type="text" x-model="localTextInput" 
-               class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" 
+               class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 dark:text-slate-100 placeholder-sage-300 dark:placeholder:text-slate-500" 
                placeholder="Ketik curhatanmu di sini..." required>
         <button type="submit" 
                 class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] disabled:opacity-40"
@@ -177,3 +177,5 @@ document.addEventListener('alpine:init', () => {
 })
 </script>
 {% endblock %}
+
+

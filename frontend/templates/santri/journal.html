@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
-    <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md border-b border-sage-100/20 dark:border-slate-800/80 flex items-center gap-4 transition-colors duration-300">
+    <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-500 dark:text-slate-200 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-arrow-left text-xl"></i>
     </button>
     <div>
-        <h2 class="text-lg font-bold text-sage-800">Jurnal Pribadi</h2>
-        <p class="text-xs text-sage-400">Ruang refleksi yang hanya milikmu</p>
+        <h2 class="text-lg font-bold text-sage-800 dark:text-slate-100">Jurnal Pribadi</h2>
+        <p class="text-xs text-sage-400 dark:text-slate-400">Ruang refleksi yang hanya milikmu</p>
     </div>
 </div>
 {% endblock %}
@@ -20,12 +20,12 @@
         <p class="text-sm text-white/85 mt-3 leading-loose">Tulisanmu terenkripsi. Kamu bisa meninjau, memperbarui, atau menghapusnya kapan saja.</p>
     </div>
 
-    <div class="bg-white/90 border border-sage-100/40 rounded-3xl shadow-soft p-5 animate-fade-in-up" style="animation-delay: 0.08s">
-        <textarea x-model="draft" rows="7" class="w-full rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-4 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Mulai menulis perasaan, rasa syukur, atau hal yang ingin kamu lepaskan..."></textarea>
+    <div class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl shadow-soft p-5 animate-fade-in-up" style="animation-delay: 0.08s">
+        <textarea x-model="draft" rows="7" class="w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Mulai menulis perasaan, rasa syukur, atau hal yang ingin kamu lepaskan..."></textarea>
         <div class="mt-3 flex items-center justify-between gap-3">
-            <p class="text-xs text-sage-400">Maksimal 5000 karakter.</p>
+            <p class="text-xs text-sage-400 dark:text-slate-400">Maksimal 5000 karakter.</p>
             <div class="flex gap-2">
-                <button x-show="editingId" @click="resetDraft()" class="px-4 py-2 rounded-full bg-sand-100/70 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Batal Edit</button>
+                <button x-show="editingId" @click="resetDraft()" class="px-4 py-2 rounded-full bg-sand-100/70 dark:bg-slate-950/80 text-sage-600 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Batal Edit</button>
                 <button @click="saveEntry()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
                     <span x-text="editingId ? 'Simpan Perubahan' : 'Tambah Jurnal'"></span>
                 </button>
@@ -33,31 +33,85 @@
         </div>
     </div>
 
+    <div class="bg-sand-50/90 dark:bg-slate-900/85 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl shadow-soft p-5 animate-fade-in-up" style="animation-delay: 0.12s">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h4 class="font-bold text-sage-700 dark:text-slate-100">Prompt Refleksi</h4>
+                <p class="text-xs text-sage-400 dark:text-slate-400 mt-1">Pilih satu kalau kamu bingung harus mulai dari mana.</p>
+            </div>
+            <button @click="shufflePrompts()" class="px-4 py-2 rounded-full bg-white dark:bg-slate-950/80 text-sage-600 dark:text-slate-200 text-xs font-semibold border border-sage-100/50 dark:border-slate-800/80 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                Acak Prompt
+            </button>
+        </div>
+        <div class="mt-4 grid gap-3">
+            <template x-for="prompt in prompts" :key="prompt">
+                <button @click="usePrompt(prompt)" class="text-left rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 px-4 py-4 text-sm text-sage-600 dark:text-slate-200 leading-loose transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="prompt"></button>
+            </template>
+        </div>
+    </div>
+
+    <div id="wins" class="bg-white/90 dark:bg-slate-900/90 border border-sage-100/40 dark:border-slate-800/70 rounded-3xl shadow-soft p-5 animate-fade-in-up" style="animation-delay: 0.14s">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h4 class="font-bold text-sage-700 dark:text-slate-100">Kemenangan Kecil</h4>
+                <p class="text-xs text-sage-400 dark:text-slate-400 mt-1">Bukan jurnal baru, hanya tempat untuk mencatat hal kecil yang tetap berhasil kamu jalani.</p>
+            </div>
+            <span class="text-[11px] px-3 py-1 rounded-full bg-sage-50 dark:bg-slate-900/85 text-sage-500 dark:text-slate-200 font-semibold" x-text="wins.length + ' catatan'"></span>
+        </div>
+        <div class="mt-4 flex flex-col gap-3">
+            <div class="flex gap-2">
+                <input x-model="winDraft" type="text" maxlength="280" class="flex-1 rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Contoh: Aku tetap hadir di kelas walau sempat berat.">
+                <button @click="saveWin()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Simpan</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <template x-for="idea in winIdeas" :key="idea">
+                    <button @click="winDraft = idea" class="px-3 py-2 rounded-full bg-sand-50 dark:bg-slate-950/75 text-sage-500 dark:text-slate-300 text-[11px] font-medium border border-sage-100/40 dark:border-slate-800/70 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="idea"></button>
+                </template>
+            </div>
+            <div class="space-y-2" x-show="wins.length">
+                <template x-for="win in wins" :key="win.id">
+                    <div class="flex items-start gap-3 rounded-2xl bg-sage-50 dark:bg-slate-800/80 border border-sage-100/30 dark:border-slate-800/70 px-4 py-3">
+                        <div class="w-9 h-9 rounded-2xl bg-white dark:bg-slate-950/80 text-sage-500 dark:text-slate-300 flex items-center justify-center flex-shrink-0">
+                            <i class="ph-fill ph-sparkle"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm text-sage-700 dark:text-slate-100 leading-loose" x-text="win.content"></p>
+                            <p class="text-[11px] text-sage-300 dark:text-slate-500 mt-1" x-text="formatDate(win.created_at)"></p>
+                        </div>
+                        <button @click="removeWin(win.id)" class="w-9 h-9 rounded-2xl bg-white dark:bg-slate-950/80 text-rose-500 dark:text-rose-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
     <div class="space-y-3 animate-fade-in-up" style="animation-delay: 0.16s">
         <div class="flex items-center justify-between">
-            <h4 class="font-bold text-sage-700">Riwayat Tulisanmu</h4>
-            <span class="text-xs text-sage-400" x-text="entries.length + ' entri'"></span>
+            <h4 class="font-bold text-sage-700 dark:text-slate-100">Riwayat Tulisanmu</h4>
+            <span class="text-xs text-sage-400 dark:text-slate-400" x-text="entries.length + ' entri'"></span>
         </div>
 
         <template x-if="entries.length === 0">
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-8 text-center text-sage-400">
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-8 text-center text-sage-400 dark:text-slate-400">
                 <i class="ph ph-book-open text-3xl block mb-3"></i>
                 <p class="text-sm font-medium">Belum ada jurnal.</p>
             </div>
         </template>
 
         <template x-for="entry in entries" :key="entry.id">
-            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex-1">
-                        <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 font-semibold" x-text="formatDate(entry.created_at)"></p>
-                        <p class="text-sm text-sage-700 mt-3 leading-loose whitespace-pre-wrap line-clamp-5" x-text="entry.content"></p>
+                        <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 dark:text-slate-500 font-semibold" x-text="formatDate(entry.created_at)"></p>
+                        <p class="text-sm text-sage-700 dark:text-slate-100 mt-3 leading-loose whitespace-pre-wrap line-clamp-5" x-text="entry.content"></p>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <button @click="startEdit(entry)" class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                        <button @click="startEdit(entry)" class="w-10 h-10 rounded-2xl bg-sage-50 dark:bg-slate-900/85 text-sage-500 dark:text-slate-200 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
                             <i class="ph ph-pencil-simple"></i>
                         </button>
-                        <button @click="removeEntry(entry.id)" class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                        <button @click="removeEntry(entry.id)" class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
                             <i class="ph ph-trash"></i>
                         </button>
                     </div>
@@ -71,17 +125,42 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('journalPage', () => ({
         entries: [],
+        wins: [],
         draft: '',
+        winDraft: '',
         editingId: null,
+        winIdeas: [
+            'Aku tetap bangun dan memulai hari ini.',
+            'Aku jujur pada diriku soal apa yang kurasakan.',
+            'Aku memilih istirahat daripada memaksa diri berlebihan.'
+        ],
+        promptPool: [
+            'Apa yang paling menguras energiku hari ini, dan apa yang sebenarnya kubutuhkan?',
+            'Kalimat apa yang ingin kudengar dari orang yang paling memahami kondisiku saat ini?',
+            'Hal kecil apa yang masih berhasil kulalui hari ini walau rasanya berat?',
+            'Jika tubuhku bisa bicara, ia sedang meminta apa sekarang?',
+            'Apa yang bisa kuserahkan kepada Allah malam ini agar hatiku sedikit lebih lega?',
+            'Orang aman mana yang bisa kuhubungi jika besok terasa lebih berat?'
+        ],
+        prompts: [],
 
         async init() {
+            this.shufflePrompts();
             await this.fetchEntries();
+            await this.fetchWins();
         },
 
         async fetchEntries() {
             const res = await fetch('/api/journal');
             if (res.ok) {
                 this.entries = await res.json();
+            }
+        },
+
+        async fetchWins() {
+            const res = await fetch('/api/wellness/wins');
+            if (res.ok) {
+                this.wins = await res.json();
             }
         },
 
@@ -94,6 +173,19 @@ document.addEventListener('alpine:init', () => {
         resetDraft() {
             this.editingId = null;
             this.draft = '';
+        },
+
+        shufflePrompts() {
+            this.prompts = [...this.promptPool]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+        },
+
+        usePrompt(prompt) {
+            this.draft = this.draft
+                ? `${this.draft}\n\n${prompt}\n`
+                : `${prompt}\n`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         },
 
         async saveEntry() {
@@ -117,6 +209,32 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        async saveWin() {
+            if (!this.winDraft.trim()) {
+                showToast({ message: 'Isi kemenangan kecilmu dulu ya.', type: 'info' });
+                return;
+            }
+            const res = await fetch('/api/wellness/wins', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: this.winDraft.trim() })
+            });
+            if (res.ok) {
+                this.winDraft = '';
+                showToast({ message: 'Kemenangan kecilmu tersimpan.', type: 'success' });
+                await this.fetchWins();
+            } else {
+                showToast({ message: 'Catatan belum berhasil disimpan.', type: 'error' });
+            }
+        },
+
+        async removeWin(id) {
+            const res = await fetch(`/api/wellness/wins/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                await this.fetchWins();
+            }
+        },
+
         async removeEntry(id) {
             if (!confirm('Hapus jurnal ini?')) return;
             const res = await fetch(`/api/journal/${id}`, { method: 'DELETE' });
@@ -137,18 +255,21 @@ document.addEventListener('alpine:init', () => {
 {% endblock %}
 
 {% block bottom_nav %}
-<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/30 px-6 py-4 flex justify-around items-center z-20 pb-safe">
-    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/30 dark:border-slate-800/80 transition-colors duration-300 px-6 py-4 flex justify-around items-center z-20 pb-safe">
+    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-house text-2xl"></i>
         <span class="text-[10px] font-medium">Beranda</span>
     </a>
-    <a href="/santri/journal" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+    <a href="/santri/journal" class="flex flex-col items-center gap-1.5 text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph-fill ph-book-open text-2xl"></i>
         <span class="text-[10px] font-semibold">Jurnal</span>
     </a>
-    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 dark:text-slate-500 hover:text-sage-500 dark:text-slate-300 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-user text-2xl"></i>
         <span class="text-[10px] font-medium">Profil</span>
     </a>
 </div>
 {% endblock %}
+
+
+

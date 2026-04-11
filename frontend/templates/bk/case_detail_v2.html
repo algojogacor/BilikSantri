@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
 {% block header %}
-<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3">
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 dark:bg-slate-950/85 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 dark:border-slate-800/70 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-        <button onclick="window.location.href='/bk/inbox'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <button onclick="window.location.href='/bk/inbox'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 dark:text-slate-300 hover:bg-sage-50 dark:bg-slate-900/85 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph ph-arrow-left text-xl"></i>
         </button>
         <div>
-            <h2 class="text-sm font-bold text-sage-800">Detail Kasus</h2>
-            <p class="text-[11px] text-sage-400" id="case-alias">Memuat...</p>
+            <h2 class="text-sm font-bold text-sage-800 dark:text-slate-100">Detail Kasus</h2>
+            <p class="text-[11px] text-sage-400 dark:text-slate-400" id="case-alias">Memuat...</p>
         </div>
     </div>
-    <button onclick="window.location.href='/bk/reports'" class="w-9 h-9 rounded-xl bg-sage-50 flex items-center justify-center text-sage-400 hover:bg-sage-100 hover:text-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+    <button onclick="window.location.href='/bk/reports'" class="w-9 h-9 rounded-xl bg-sage-50 dark:bg-slate-900/85 flex items-center justify-center text-sage-400 dark:text-slate-400 hover:bg-sage-100 hover:text-sage-600 dark:text-slate-200 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-chart-line-up text-lg"></i>
     </button>
 </div>
@@ -19,27 +19,69 @@
 
 {% block content %}
 <div class="px-4 py-5 space-y-5 pb-24" x-data="caseRoom()" x-init="init()">
-    <div class="bg-gradient-to-br from-babyblue-50 to-sage-50/50 border border-babyblue-100/30 rounded-3xl p-5 shadow-soft animate-fade-in-up">
+    <div class="bg-gradient-to-br from-babyblue-50 to-sage-50/50 dark:from-slate-900 dark:to-slate-900/70 border border-babyblue-100/30 dark:border-slate-800/80 rounded-3xl p-5 shadow-soft animate-fade-in-up transition-colors duration-300">
         <div class="flex items-center gap-2 mb-3">
-            <div class="w-7 h-7 rounded-xl bg-babyblue-100 text-babyblue-300 flex items-center justify-center">
+            <div class="w-7 h-7 rounded-xl bg-babyblue-100 dark:bg-sky-500/10 text-babyblue-300 dark:text-sky-200 flex items-center justify-center">
                 <i class="ph-fill ph-robot text-sm"></i>
             </div>
-            <span class="text-[11px] font-bold text-babyblue-400 uppercase tracking-wider">Ringkasan AI</span>
+            <span class="text-[11px] font-bold text-babyblue-400 dark:text-sky-200 uppercase tracking-wider">Ringkasan AI</span>
         </div>
-        <p class="text-xs text-sage-500 leading-loose" x-text="detail.context_ai || 'Belum ada konteks AI tambahan.'"></p>
+        <p class="text-xs text-sage-500 dark:text-slate-300 leading-loose" x-text="detail.context_ai || 'Belum ada konteks AI tambahan.'"></p>
     </div>
 
-    <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft animate-fade-in-up" style="animation-delay: 0.08s">
+    <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft animate-fade-in-up" style="animation-delay: 0.08s">
         <div class="flex items-center justify-between gap-3">
-            <h4 class="font-bold text-sage-700">Catatan Internal</h4>
-            <button @click="saveNote()" class="px-4 py-2 rounded-full bg-sage-50 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Simpan</button>
+            <h4 class="font-bold text-sage-700 dark:text-slate-100">Catatan Internal</h4>
+            <button @click="saveNote()" class="px-4 py-2 rounded-full bg-sage-50 dark:bg-slate-900/85 text-sage-600 dark:text-slate-200 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Simpan</button>
         </div>
-        <textarea x-model="detail.bk_notes" rows="4" class="mt-3 w-full rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-4 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Catatan internal yang tidak terlihat oleh santri..."></textarea>
+        <textarea x-model="detail.bk_notes" rows="4" class="mt-3 w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Catatan internal yang tidak terlihat oleh santri..."></textarea>
     </div>
+
+    <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft animate-fade-in-up" style="animation-delay: 0.1s">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h4 class="font-bold text-sage-700 dark:text-slate-100">Rencana Tindak Lanjut</h4>
+                <p class="text-xs text-sage-400 dark:text-slate-400 mt-1.5">Supaya kasus yang perlu dilihat ulang muncul jelas di dashboard BK.</p>
+            </div>
+            <button @click="saveFollowup()" class="px-4 py-2 rounded-full bg-sand-100 dark:bg-slate-950/80 text-sage-700 dark:text-slate-100 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Simpan</button>
+        </div>
+        <div class="mt-4 grid gap-3">
+            <select x-model="followup.followup_state" class="w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+                <option value="none">Tidak perlu follow-up</option>
+                <option value="watch">Pantau ringan</option>
+                <option value="planned">Jadwalkan</option>
+                <option value="today">Prioritas hari ini</option>
+            </select>
+            <input x-model="followup.followup_on" type="date" class="w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-3 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <textarea x-model="followup.summary" rows="3" class="w-full rounded-2xl border border-sage-100/50 dark:border-slate-800/80 bg-sage-50 dark:bg-slate-950/70 px-4 py-4 text-sm text-sage-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Contoh: cek kembali besok setelah jam sekolah dan pastikan ada respons atas langkah kecil yang disepakati."></textarea>
+        </div>
+    </div>
+
+    <template x-if="detail.identity_revealed && detail.case_history && detail.case_history.length">
+        <div class="bg-white/80 dark:bg-slate-900/85 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl p-5 shadow-soft animate-fade-in-up" style="animation-delay: 0.12s">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-7 h-7 rounded-xl bg-lilac-50 dark:bg-lilac-500/10 text-lilac-400 dark:text-lilac-200 flex items-center justify-center">
+                    <i class="ph-fill ph-clock-counter-clockwise text-sm"></i>
+                </div>
+                <span class="text-[11px] font-bold text-lilac-400 uppercase tracking-wider">Riwayat Kasus</span>
+            </div>
+            <div class="space-y-3">
+                <template x-for="history in detail.case_history" :key="history.session_id">
+                    <a :href="`/bk/inbox/${history.session_id}`" class="block rounded-2xl border border-sage-100/40 dark:border-slate-800/70 bg-sage-50 dark:bg-slate-800/70 px-4 py-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-semibold text-sage-700 dark:text-slate-100" x-text="statusLabel(history.status)"></span>
+                            <span class="text-[10px] text-sage-300 dark:text-slate-500" x-text="formatDateLong(history.created_at)"></span>
+                        </div>
+                        <p class="text-xs text-sage-500 dark:text-slate-300 mt-2 line-clamp-3" x-text="history.last_message || 'Belum ada ringkasan pesan terakhir.'"></p>
+                    </a>
+                </template>
+            </div>
+        </div>
+    </template>
 
     <div class="flex flex-wrap gap-2 animate-fade-in-up" style="animation-delay: 0.16s">
         <template x-for="reply in quickReplies" :key="reply">
-            <button @click="sendQuickReply(reply)" class="px-3 py-2 rounded-full bg-white/80 border border-sage-100/40 text-xs text-sage-500 font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="reply"></button>
+            <button @click="sendQuickReply(reply)" class="px-3 py-2 rounded-full bg-white/80 dark:bg-slate-900/85 border border-sage-100/40 dark:border-slate-800/70 text-xs text-sage-500 dark:text-slate-300 font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="reply"></button>
         </template>
     </div>
 
@@ -47,7 +89,7 @@
         <template x-for="msg in detail.messages" :key="msg.id">
             <div class="flex w-full" :class="msg.sender === 'bk' ? 'justify-end' : 'justify-start'">
                 <div class="max-w-[82%] px-5 py-3.5 shadow-sm text-xs leading-relaxed"
-                     :class="msg.sender === 'bk' ? 'bg-gradient-to-br from-sage-300 to-sage-400 text-white rounded-3xl rounded-br-lg' : 'bg-white/90 text-sage-600 border border-sage-100/30 rounded-3xl rounded-bl-lg'">
+                     :class="msg.sender === 'bk' ? 'bg-gradient-to-br from-sage-300 to-sage-400 text-white rounded-3xl rounded-br-lg' : 'bg-white/90 dark:bg-slate-900/90 text-sage-600 dark:text-slate-200 border border-sage-100/30 dark:border-slate-800/70 rounded-3xl rounded-bl-lg'">
                     <p class="whitespace-pre-wrap" x-text="msg.content"></p>
                     <span class="block mt-1.5 text-[9px] opacity-60 text-right" x-text="formatDate(msg.created_at)"></span>
                 </div>
@@ -59,19 +101,19 @@
 {% endblock %}
 
 {% block bottom_nav %}
-<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-4 pb-safe z-20" x-data="{ outgoing: '' }">
+<div class="absolute bottom-0 w-full bg-white/80 dark:bg-slate-950/90 backdrop-blur-md border-t border-sage-100/20 dark:border-slate-800/80 transition-colors duration-300 p-4 pb-safe z-20" x-data="{ outgoing: '' }">
     <div class="flex gap-3 mb-3">
-        <button @click="window.dispatchEvent(new CustomEvent('resolve-case'))" class="flex-1 bg-sage-50 hover:bg-sage-100 text-sage-600 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
-            <i class="ph-fill ph-check-circle text-sage-400"></i>
+        <button @click="window.dispatchEvent(new CustomEvent('resolve-case'))" class="flex-1 bg-sage-50 dark:bg-slate-900/85 hover:bg-sage-100 text-sage-600 dark:text-slate-200 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
+            <i class="ph-fill ph-check-circle text-sage-400 dark:text-slate-400"></i>
             Tandai Selesai
         </button>
-        <button @click="window.dispatchEvent(new CustomEvent('followup-case'))" class="flex-1 bg-sand-100 hover:bg-sand-200 text-sage-700 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
+        <button @click="window.dispatchEvent(new CustomEvent('followup-case'))" class="flex-1 bg-sand-100 dark:bg-slate-950/80 hover:bg-sand-200 dark:hover:bg-slate-900 text-sage-700 dark:text-slate-100 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
             <i class="ph-fill ph-phone-call"></i>
             Butuh Tindak Lanjut
         </button>
     </div>
-    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-bk-message', { detail: outgoing })); outgoing=''" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
-        <input type="text" x-model="outgoing" class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" placeholder="Balas santri..." required autocomplete="off">
+    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-bk-message', { detail: outgoing })); outgoing=''" class="flex items-center gap-2 rounded-full bg-sage-50 dark:bg-slate-900/85 p-1.5 pl-5 border border-sage-100/30 dark:border-slate-800/80 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all duration-300">
+        <input type="text" x-model="outgoing" class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 dark:text-slate-100 placeholder-sage-300 dark:placeholder:text-slate-500" placeholder="Balas santri..." required autocomplete="off">
         <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph-fill ph-paper-plane-right"></i>
         </button>
@@ -83,7 +125,8 @@ const sessionId = "{{ session_id }}";
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('caseRoom', () => ({
-        detail: { context_ai: '', messages: [], bk_notes: '' },
+        detail: { context_ai: '', messages: [], bk_notes: '', case_history: [], identity_revealed: false },
+        followup: { followup_state: 'none', followup_on: '', summary: '' },
         ws: null,
         quickReplies: [
             'Terima kasih sudah cerita. Saya sedang mendengarkan.',
@@ -93,17 +136,25 @@ document.addEventListener('alpine:init', () => {
         ],
 
         async init() {
+            this.ensureNotifications();
             await this.fetchDetail();
             this.connectSocket();
             window.addEventListener('send-bk-message', (event) => this.sendMessage(event.detail));
             window.addEventListener('resolve-case', () => this.updateStatus('closed'));
-            window.addEventListener('followup-case', () => this.updateStatus('escalated'));
+            window.addEventListener('followup-case', () => this.markForFollowupToday());
         },
 
         async fetchDetail() {
             const res = await fetch('/api/bk/inbox/' + sessionId);
             if (res.ok) {
                 this.detail = await res.json();
+                this.followup = {
+                    followup_state: 'none',
+                    followup_on: '',
+                    summary: '',
+                    ...(this.detail.followup || {})
+                };
+                if (!this.followup.followup_on) this.followup.followup_on = '';
                 const header = document.getElementById('case-alias');
                 if (header) header.textContent = this.detail.santri_alias;
                 this.scrollToBottom();
@@ -116,6 +167,9 @@ document.addEventListener('alpine:init', () => {
             this.ws.onmessage = (event) => {
                 const payload = JSON.parse(event.data);
                 this.detail.messages.push(payload);
+                if (payload.sender !== 'bk') {
+                    this.notifyIncomingMessage(payload.content);
+                }
                 this.scrollToBottom();
             };
         },
@@ -138,6 +192,15 @@ document.addEventListener('alpine:init', () => {
             showToast({ message: res.ok ? 'Catatan internal disimpan.' : 'Catatan belum berhasil disimpan.', type: res.ok ? 'success' : 'error' });
         },
 
+        async saveFollowup() {
+            const res = await fetch('/api/bk/inbox/' + sessionId + '/followup', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(this.followup)
+            });
+            showToast({ message: res.ok ? 'Rencana follow-up disimpan.' : 'Follow-up belum berhasil disimpan.', type: res.ok ? 'success' : 'error' });
+        },
+
         async updateStatus(status) {
             const res = await fetch('/api/bk/inbox/' + sessionId + '/status', {
                 method: 'PATCH',
@@ -150,6 +213,39 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        async markForFollowupToday() {
+            this.followup.followup_state = 'today';
+            this.followup.followup_on = new Date().toISOString().slice(0, 10);
+            if (!this.followup.summary) {
+                this.followup.summary = 'Tinjau kembali kasus ini hari ini dan pastikan ada respons lanjutan.';
+            }
+            await this.saveFollowup();
+            await this.updateStatus('escalated');
+        },
+
+        ensureNotifications() {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        },
+
+        notifyIncomingMessage(content) {
+            if (!('Notification' in window)) return;
+            if (document.visibilityState === 'visible') return;
+            if (Notification.permission !== 'granted') return;
+            new Notification('Pesan baru dari santri', {
+                body: content || 'Ada pesan baru di kasus ini.',
+            });
+        },
+
+        statusLabel(status) {
+            if (status === 'closed') return 'Selesai';
+            if (status === 'escalated') return 'Butuh Tindak Lanjut';
+            if (status === 'resolved') return 'Resolved';
+            return 'Aktif';
+        },
+
         scrollToBottom() {
             setTimeout(() => {
                 const anchor = document.getElementById('bk-case-anchor');
@@ -159,8 +255,14 @@ document.addEventListener('alpine:init', () => {
 
         formatDate(iso) {
             return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        },
+
+        formatDateLong(iso) {
+            return new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
         }
     }));
 });
 </script>
 {% endblock %}
+
+

@@ -14,8 +14,15 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse, Response
 
 from backend.dependencies import require_role_bk
-from backend.database import db, write_audit_log, AuditAction
-from backend.models.bk import CaseStatusUpdate, InternalNoteCreate, InboxItem
+from backend.database import (
+    AuditAction,
+    db,
+    get_case_followup_by_session,
+    list_due_case_followups,
+    upsert_case_followup,
+    write_audit_log,
+)
+from backend.models.bk import CaseFollowupUpdate, CaseStatusUpdate, InternalNoteCreate, InboxItem
 from backend.models.chat import ChatMessageResponse
 from backend.services.encryption import encrypt_text, decrypt_text
 from backend.services.anonymizer import generate_alias
@@ -31,6 +38,92 @@ from backend.services.report_generator import (
 router = APIRouter(prefix="/api/bk", tags=["Guru BK"])
 
 
+def _priority_label(score: int) -> str:
+    if score >= 75:
+        return "critical"
+    if score >= 45:
+        return "high"
+    if score >= 20:
+        return "medium"
+    return "normal"
+
+
+def _format_priority_reason(reasons: list[str]) -> str | None:
+    return ", ".join(reasons[:3]) if reasons else None
+
+
+async def _compute_priority(session_row: dict, last_sender_role: str | None) -> tuple[int, str | None]:
+    score = 0
+    reasons: list[str] = []
+
+    if session_row["status"] == "escalated":
+        score += 55
+        reasons.append("eskalasi aktif")
+
+    escalation_row = await db.execute_one(
+        """
+        SELECT id
+        FROM escalations
+        WHERE user_id = ? AND status IN ('pending', 'in_progress')
+        ORDER BY notified_at DESC
+        LIMIT 1
+        """,
+        [session_row["user_id"]],
+    )
+    if escalation_row:
+        score += 20
+        reasons.append("red flag terbuka")
+
+    latest_mood = await db.execute_one(
+        """
+        SELECT score
+        FROM mood_logs
+        WHERE user_id = ?
+        ORDER BY created_at DESC
+        LIMIT 1
+        """,
+        [session_row["user_id"]],
+    )
+    if latest_mood:
+        mood_score = int(latest_mood["score"])
+        if mood_score <= 2:
+            score += 18
+            reasons.append("mood terbaru rendah")
+        elif mood_score == 3:
+            score += 8
+            reasons.append("mood perlu dipantau")
+
+    if last_sender_role == "user":
+        score += 15
+        reasons.append("santri menunggu balasan")
+
+    created_at = datetime.fromisoformat(session_row["created_at"])
+    age_hours = (datetime.now(timezone.utc) - created_at).total_seconds() / 3600
+    if session_row["status"] in {"active", "escalated"} and age_hours >= 24:
+        score += 10
+        reasons.append("sesi terbuka >24 jam")
+    if session_row["status"] in {"active", "escalated"} and age_hours >= 72:
+        score += 8
+        reasons.append("sesi belum ditutup >72 jam")
+
+    return min(score, 100), _format_priority_reason(reasons)
+
+
+async def _resolve_alias(session_row: dict) -> str:
+    alias = generate_alias(session_row["anonymous_id"])
+    if int(session_row.get("identity_revealed") or 0):
+        revealed_rows = await db.execute(
+            "SELECT display_name FROM users WHERE id = ? LIMIT 1",
+            [session_row["user_id"]],
+        )
+        if revealed_rows and revealed_rows[0].get("display_name"):
+            try:
+                alias = decrypt_text(revealed_rows[0]["display_name"]) or alias
+            except Exception:
+                pass
+    return alias
+
+
 @router.get("/inbox", response_model=List[InboxItem])
 async def get_inbox_list(
     current_user: Annotated[dict, Depends(require_role_bk)]
@@ -40,7 +133,7 @@ async def get_inbox_list(
     """
     rows = await db.execute(
         """
-        SELECT s.id, s.user_id, s.session_type, s.status, s.created_at, s.closed_at, u.anonymous_id
+        SELECT s.id, s.user_id, s.session_type, s.status, s.created_at, s.closed_at, s.identity_revealed, u.anonymous_id
         FROM chat_sessions s
         JOIN users u ON s.user_id = u.id
         WHERE s.session_type = 'human'
@@ -52,27 +145,27 @@ async def get_inbox_list(
     for row in rows:
         # Ambil pesan terakhir untuk preview
         msg_rows = await db.execute(
-            "SELECT content_encrypted FROM messages WHERE session_id = ? ORDER BY created_at DESC LIMIT 1",
+            "SELECT sender_role, content_encrypted FROM messages WHERE session_id = ? ORDER BY created_at DESC LIMIT 1",
             [row["id"]]
         )
 
         last_msg = None
+        last_sender_role = None
         if msg_rows:
+            last_sender_role = msg_rows[0]["sender_role"]
             last_msg = decrypt_text(msg_rows[0]["content_encrypted"])
             if last_msg and len(last_msg) > 50:
                 last_msg = last_msg[:50] + "..."
 
-        alias = generate_alias(row["anonymous_id"])
-        if int(row.get("identity_revealed") or 0):
-            revealed_rows = await db.execute(
-                "SELECT display_name FROM users WHERE id = ? LIMIT 1",
-                [row["user_id"]],
-            )
-            if revealed_rows and revealed_rows[0].get("display_name"):
-                try:
-                    alias = decrypt_text(revealed_rows[0]["display_name"]) or alias
-                except Exception:
-                    pass
+        alias = await _resolve_alias(row)
+        priority_score, priority_reason = await _compute_priority(row, last_sender_role)
+        followup = await get_case_followup_by_session(row["id"])
+        followup_summary = None
+        if followup and followup.get("summary_encrypted"):
+            try:
+                followup_summary = decrypt_text(followup["summary_encrypted"])
+            except Exception:
+                followup_summary = None
 
         inbox.append(
             InboxItem(
@@ -83,10 +176,17 @@ async def get_inbox_list(
                 status=row["status"],
                 created_at=row["created_at"],
                 closed_at=row.get("closed_at"),
-                last_message=last_msg
+                last_message=last_msg,
+                priority_score=priority_score,
+                priority_label=_priority_label(priority_score),
+                priority_reason=priority_reason,
+                needs_followup=bool(followup and followup.get("followup_state") not in (None, "none")),
+                followup_state=followup.get("followup_state") if followup else None,
+                followup_on=followup.get("followup_on") if followup else None,
+                followup_summary=followup_summary,
             )
         )
-    return inbox
+    return sorted(inbox, key=lambda item: (item.priority_score, item.created_at), reverse=True)
 
 
 @router.get("/inbox/{session_id}")
@@ -151,6 +251,7 @@ async def get_session_detail(
         bk_notes = decrypt_text(session["bk_notes_encrypted"])
 
     display_alias = generate_alias(session["anonymous_id"])
+    case_history = []
     if int(session.get("identity_revealed") or 0):
         user_rows = await db.execute("SELECT display_name FROM users WHERE id = ?", [santri_user_id])
         if user_rows and user_rows[0].get("display_name"):
@@ -158,6 +259,52 @@ async def get_session_detail(
                 display_alias = decrypt_text(user_rows[0]["display_name"]) or display_alias
             except Exception:
                 pass
+        history_rows = await db.execute(
+            """
+            SELECT id, status, created_at, closed_at
+            FROM chat_sessions
+            WHERE user_id = ? AND session_type = 'human' AND id != ?
+            ORDER BY created_at DESC
+            LIMIT 8
+            """,
+            [santri_user_id, session_id],
+        )
+        for history in history_rows:
+            last_rows = await db.execute(
+                """
+                SELECT content_encrypted
+                FROM messages
+                WHERE session_id = ?
+                ORDER BY created_at DESC
+                LIMIT 1
+                """,
+                [history["id"]],
+            )
+            last_message = None
+            if last_rows and last_rows[0].get("content_encrypted"):
+                try:
+                    last_message = decrypt_text(last_rows[0]["content_encrypted"])
+                except Exception:
+                    last_message = None
+            case_history.append(
+                {
+                    "session_id": history["id"],
+                    "status": history["status"],
+                    "created_at": history["created_at"],
+                    "closed_at": history.get("closed_at"),
+                    "last_message": last_message[:100] + "..." if last_message and len(last_message) > 100 else last_message,
+                }
+            )
+
+    followup = await get_case_followup_by_session(session_id)
+    followup_payload = None
+    if followup:
+        followup_payload = {
+            "followup_state": followup.get("followup_state"),
+            "followup_on": followup.get("followup_on"),
+            "summary": decrypt_text(followup["summary_encrypted"]) if followup.get("summary_encrypted") else "",
+            "updated_at": followup.get("updated_at"),
+        }
 
     return {
         "session_id": session["id"],
@@ -168,6 +315,8 @@ async def get_session_detail(
         "identity_revealed": bool(int(session.get("identity_revealed") or 0)),
         "context_ai": santri_context,
         "bk_notes": bk_notes,
+        "followup": followup_payload,
+        "case_history": case_history,
         "messages": messages
     }
 
@@ -255,6 +404,88 @@ async def write_internal_note(
     })
 
     return {"detail": "Catatan internal berhasil disimpan."}
+
+
+@router.put("/inbox/{session_id}/followup")
+async def save_case_followup(
+    session_id: str,
+    payload: CaseFollowupUpdate,
+    request: Request,
+    current_user: Annotated[dict, Depends(require_role_bk)],
+):
+    bk_user_id = current_user["id"]
+    now = datetime.now(timezone.utc).isoformat()
+
+    session = await db.execute_one(
+        "SELECT id FROM chat_sessions WHERE id = ? AND session_type = 'human'",
+        [session_id],
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Sesi tidak ditemukan.")
+
+    followup_state = payload.followup_state if payload.followup_state in {"none", "watch", "planned", "today"} else "watch"
+    await upsert_case_followup(
+        {
+            "id": str(uuid.uuid4()),
+            "session_id": session_id,
+            "followup_state": followup_state,
+            "followup_on": payload.followup_on,
+            "summary_encrypted": encrypt_text(payload.summary) if payload.summary else None,
+            "created_at": now,
+            "updated_at": now,
+        }
+    )
+
+    await write_audit_log(
+        {
+            "id": str(uuid.uuid4()),
+            "actor_id": bk_user_id,
+            "action": AuditAction.MANAGE_CASE,
+            "target_id": session_id,
+            "meta": json.dumps(
+                {
+                    "type": "followup_plan",
+                    "followup_state": followup_state,
+                    "followup_on": payload.followup_on,
+                }
+            ),
+            "ip_address": request.client.host if request.client else None,
+            "created_at": now,
+        }
+    )
+    return {"detail": "Rencana tindak lanjut diperbarui."}
+
+
+@router.get("/followups/today")
+async def get_today_followups(
+    current_user: Annotated[dict, Depends(require_role_bk)],
+):
+    rows = await list_due_case_followups(limit=12)
+    items = []
+    for row in rows:
+        alias = await _resolve_alias(row)
+        last_message_row = await db.execute_one(
+            """
+            SELECT content_encrypted
+            FROM messages
+            WHERE session_id = ?
+            ORDER BY created_at DESC
+            LIMIT 1
+            """,
+            [row["session_id"]],
+        )
+        items.append(
+            {
+                "session_id": row["session_id"],
+                "anonymous_alias": alias,
+                "status": row["status"],
+                "followup_state": row["followup_state"],
+                "followup_on": row.get("followup_on"),
+                "summary": decrypt_text(row["summary_encrypted"]) if row.get("summary_encrypted") else "",
+                "last_message": decrypt_text(last_message_row["content_encrypted"])[:110] if last_message_row else None,
+            }
+        )
+    return items
 
 
 # ─── Audit Log Endpoint ────────────────────────────────────────────────────────

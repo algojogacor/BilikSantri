@@ -15,7 +15,7 @@ from slowapi.errors import RateLimitExceeded
 from backend.config import settings
 from backend.database import close_db, db, init_db
 from backend.dependencies import limiter
-from backend.routers import auth, mood, chat, bk_dashboard, journal, relax, admin, profile
+from backend.routers import auth, mood, chat, bk_dashboard, journal, relax, admin, profile, safety_plan, wellness
 from backend.routers import views_v2 as views
 from backend.services.bootstrap_admin import ensure_bootstrap_admin
 from backend.services.scheduler_jobs import start_scheduler, shutdown_scheduler
@@ -73,6 +73,8 @@ app.include_router(relax.router)
 app.include_router(relax.admin_router)
 app.include_router(admin.router)
 app.include_router(profile.router)
+app.include_router(safety_plan.router)
+app.include_router(wellness.router)
 app.include_router(views.router)
 
 # ─── Root ─────────────────────────────────────────────────────────────────────

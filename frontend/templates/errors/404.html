@@ -1,19 +1,25 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="h-full">
 <head>
     <meta charset="UTF-8">
     <title>404 — {{ app.name }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const savedTheme = localStorage.getItem('biliksantri-theme');
+        const preferredDark = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (preferredDark) document.documentElement.classList.add('dark');
+        tailwind.config = { darkMode: 'class' };
+    </script>
 </head>
-<body class="min-h-screen bg-[#f6f5ef] text-slate-800">
+<body class="min-h-screen bg-[#f6f5ef] text-slate-800 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
     <div class="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-16">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(20,143,119,0.12),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(27,79,114,0.12),_transparent_30%)]"></div>
-        <div class="relative w-full max-w-xl rounded-[2rem] border border-white/70 bg-white/80 p-10 text-center shadow-[0_30px_80px_-24px_rgba(50,62,50,0.2)] backdrop-blur-xl">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(20,143,119,0.12),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(27,79,114,0.12),_transparent_30%)] dark:bg-[radial-gradient(circle_at_top,_rgba(20,143,119,0.18),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(27,79,114,0.18),_transparent_30%)]"></div>
+        <div class="relative w-full max-w-xl rounded-[2rem] border border-white/70 bg-white/80 p-10 text-center shadow-[0_30px_80px_-24px_rgba(50,62,50,0.2)] backdrop-blur-xl transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/85 dark:shadow-[0_30px_80px_-24px_rgba(2,6,23,0.8)]">
             <p class="mb-5 text-8xl">🔍</p>
-            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-400">404</p>
-            <h1 class="mt-3 text-3xl font-black text-slate-900">Halaman Tidak Ditemukan</h1>
-            <p class="mt-4 text-base leading-8 text-slate-500">Halaman yang kamu cari tidak tersedia di {{ app.name }} atau mungkin sudah dipindahkan.</p>
-            <a href="/" class="mt-8 inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-400 dark:text-slate-500">404</p>
+            <h1 class="mt-3 text-3xl font-black text-slate-900 dark:text-slate-50">Halaman Tidak Ditemukan</h1>
+            <p class="mt-4 text-base leading-8 text-slate-500 dark:text-slate-300">Halaman yang kamu cari tidak tersedia di {{ app.name }} atau mungkin sudah dipindahkan.</p>
+            <a href="/" class="mt-8 inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] dark:bg-sage-400 dark:text-slate-950 dark:hover:bg-sage-300">
                 Kembali ke Beranda
             </a>
         </div>
