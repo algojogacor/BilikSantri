@@ -104,28 +104,35 @@ async def build_analytics_snapshot(days: int = 7) -> dict:
     }
 
 
+def _sanitize_csv_field(field: any) -> str:
+    if not isinstance(field, str):
+        field = str(field)
+    if field and field[0] in ('=', '+', '-', '@', '\t', '\r'):
+        return f"'{field}"
+    return field
+
 def snapshot_to_csv(snapshot: dict) -> bytes:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
 
     writer.writerow(["Section", "Label", "Value"])
     for key, value in snapshot["overview"].items():
-        writer.writerow(["overview", key, value])
+        writer.writerow([_sanitize_csv_field(v) for v in ["overview", key, value]])
 
     writer.writerow([])
     writer.writerow(["trend_day", "avg_score", "checkins"])
     for row in snapshot["trend"]:
-        writer.writerow([row["day"], row["avg_score"], row["checkins"]])
+        writer.writerow([_sanitize_csv_field(v) for v in [row["day"], row["avg_score"], row["checkins"]]])
 
     writer.writerow([])
     writer.writerow(["heatmap_bucket", "avg_score", "total_logs"])
     for row in snapshot["heatmap"]:
-        writer.writerow([row["bucket"], row["avg_score"], row["total_logs"]])
+        writer.writerow([_sanitize_csv_field(v) for v in [row["bucket"], row["avg_score"], row["total_logs"]]])
 
     writer.writerow([])
     writer.writerow(["alerts", "anonymous_id", "reason", "notified_at"])
     for row in snapshot["alerts"]:
-        writer.writerow(["alert", row["anonymous_id"], row["trigger_reason"], row["notified_at"]])
+        writer.writerow([_sanitize_csv_field(v) for v in ["alert", row["anonymous_id"], row["trigger_reason"], row["notified_at"]]])
 
     return buffer.getvalue().encode("utf-8")
 

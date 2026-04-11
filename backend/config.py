@@ -142,6 +142,8 @@ class Settings(BaseSettings):
 
     # ─── RATE LIMITING ────────────────────────────────────────────────────────
     login_rate_limit: str = Field(default="5/minute")
+    register_rate_limit: str = Field(default="3/minute")
+    password_change_rate_limit: str = Field(default="3/minute")
 
     # ─── VALIDATORS ───────────────────────────────────────────────────────────
     @field_validator("debug", mode="before")

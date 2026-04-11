@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 
 from backend.database import AuditAction, create_user, db, write_audit_log
-from backend.dependencies import require_role_admin, require_role_bk
+from backend.dependencies import require_role_admin, require_role_bk, limiter
 from backend.models.admin import (
     AdminUserCreate,
     AdminUserUpdate,
@@ -170,6 +170,15 @@ async def admin_create_user(
     return user
 
 
+def _sanitize_csv_import_field(field: str | None) -> str | None:
+    if not field:
+        return field
+    field = field.strip()
+    if field and field[0] in ('=', '+', '-', '@', '\t', '\r', "'"):
+        if field.startswith("'") and len(field) > 1 and field[1] in ('=', '+', '-', '@', '\t', '\r'):
+            field = field[1:] # Strip the protective single quote inserted during export
+    return field
+
 @router.post("/users/import-csv")
 async def import_users_csv(
     request: Request,
@@ -182,12 +191,12 @@ async def import_users_csv(
     skipped: list[str] = []
 
     for row in reader:
-        username = (row.get("username") or "").strip()
-        password = (row.get("password") or "changeme123").strip()
-        display_name = (row.get("display_name") or "").strip()
-        role = (row.get("role") or "santri").strip()
-        cohort_id = (row.get("cohort_id") or "").strip() or None
-        class_or_room = (row.get("class_or_room") or "").strip() or None
+        username = _sanitize_csv_import_field(row.get("username") or "")
+        password = _sanitize_csv_import_field(row.get("password") or "changeme123")
+        display_name = _sanitize_csv_import_field(row.get("display_name") or "")
+        role = _sanitize_csv_import_field(row.get("role") or "santri")
+        cohort_id = _sanitize_csv_import_field(row.get("cohort_id") or "") or None
+        class_or_room = _sanitize_csv_import_field(row.get("class_or_room") or "") or None
 
         if not username or not display_name:
             skipped.append(username or "(tanpa username)")
@@ -293,10 +302,11 @@ async def update_user_detail(
 
 
 @router.post("/users/{user_id}/reset-password")
+@limiter.limit(settings.password_change_rate_limit)
 async def reset_user_password(
+    request: Request,
     user_id: str,
     payload: ResetPasswordRequest,
-    request: Request,
     current_user: Annotated[dict, Depends(require_role_bk)] = None,
 ):
     row = await get_user_row(user_id)
