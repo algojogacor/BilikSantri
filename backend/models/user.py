@@ -31,7 +31,7 @@ class UserBase(BaseModel):
     class_or_room: Optional[str] = Field(None, example="Kamar A-12")
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=4, example="secret123")
+    password: str = Field(..., min_length=8, example="secret123")
     display_name: str = Field(..., example="Budi Santoso")
     cohort_id: Optional[str] = Field(None, example="uuid-cohort")
 
@@ -56,3 +56,8 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     # refresh_token tidak disertakan di body, tapi di HttpOnly Cookie
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=4, example="password_lama")
+    new_password: str = Field(..., min_length=8, example="password_baru")

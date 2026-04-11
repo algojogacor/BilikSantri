@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800">Kelola Ruang Tenang</h2>
+        <p class="text-xs text-sage-400">Tambah dan edit artikel, doa, dzikir, serta gambar, audio, video, atau YouTube</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-5" x-data="relaxAdmin()" x-init="init()">
+    <div class="bg-white/90 border border-sage-100/40 rounded-3xl p-5 shadow-soft">
+        <div class="grid md:grid-cols-2 gap-3">
+            <select x-model="form.content_type" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+                <option value="article">Artikel / Visual</option>
+                <option value="doa">Doa</option>
+                <option value="dzikir">Dzikir</option>
+                <option value="audio">Media (Gambar/MP3/MP4/YouTube)</option>
+            </select>
+            <input x-model="form.title" type="text" placeholder="Judul konten" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+        </div>
+        <textarea x-model="form.body_or_url" rows="5" class="mt-3 w-full rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-4 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30" :placeholder="form.content_type === 'audio' ? 'Tempel URL gambar, MP3, MP4, atau YouTube di sini' : 'Isi konten teks atau URL gambar di sini'"></textarea>
+        <div class="mt-3 rounded-2xl bg-sage-50/70 border border-sage-100/40 px-4 py-3 text-xs text-sage-500">
+            <p class="font-semibold text-sage-700">Rekomendasi implementasi media</p>
+            <p class="mt-1">Untuk media, cukup simpan URL publik. Halaman santri akan otomatis merender gambar sebagai image card, MP3 sebagai audio player, MP4 sebagai video player, dan link YouTube sebagai embed.</p>
+        </div>
+        <div x-show="form.content_type === 'audio' || form.content_type === 'article'" class="mt-3 rounded-2xl border border-dashed border-sage-200 bg-white/70 p-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sage-50 text-sage-700 text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] cursor-pointer">
+                    <i class="ph ph-upload-simple"></i>
+                    <span x-text="uploading ? 'Mengunggah...' : 'Upload Gambar/MP3/MP4 ke Cloudinary'"></span>
+                    <input type="file" class="hidden" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.mp4,.webm,.mov,.m4v,.ogv,image/*,audio/*,video/*" @change="uploadMedia($event)">
+                </label>
+                <span class="text-xs text-sage-400">Atau paste langsung link YouTube / URL Cloudinary di kolom atas.</span>
+            </div>
+            <div x-show="uploadMeta.original_filename" class="rounded-2xl bg-sage-50/60 px-4 py-3 text-xs text-sage-500">
+                <p class="font-semibold text-sage-700">Media terakhir diunggah</p>
+                <p class="mt-1" x-text="uploadMeta.original_filename"></p>
+                <p class="mt-1" x-text="uploadMeta.secure_url"></p>
+            </div>
+        </div>
+        <input x-model="form.tags" type="text" placeholder="Tag dipisah koma, misal stres, ujian, tawakkal" class="mt-3 w-full rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+        <div class="mt-4 flex items-center justify-between">
+            <label class="flex items-center gap-2 text-sm text-sage-600">
+                <input type="checkbox" x-model="form.is_published" class="rounded text-sage-500">
+                Langsung publish
+            </label>
+            <button @click="save()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                <span x-text="editingId ? 'Simpan Perubahan' : 'Tambah Konten'"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="space-y-3">
+        <template x-for="item in items" :key="item.id">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h4 class="font-bold text-sage-800" x-text="item.title"></h4>
+                            <span class="text-[10px] px-2.5 py-1 rounded-full bg-sage-50 text-sage-400 uppercase tracking-[0.22em]" x-text="item.content_type"></span>
+                            <span class="text-[10px] px-2.5 py-1 rounded-full" :class="item.is_published ? 'bg-sage-50 text-sage-500' : 'bg-sand-100 text-sand-500'" x-text="item.is_published ? 'Published' : 'Draft'"></span>
+                        </div>
+                        <p class="text-xs text-sage-400 mt-2 line-clamp-3" x-text="item.body_or_url"></p>
+                    </div>
+                    <button @click="edit(item)" class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                        <i class="ph ph-pencil-simple"></i>
+                    </button>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('relaxAdmin', () => ({
+        items: [],
+        editingId: null,
+        uploading: false,
+        uploadMeta: {},
+        form: { content_type: 'article', title: '', body_or_url: '', tags: '', is_published: true },
+
+        async init() { await this.fetchItems(); },
+
+        async fetchItems() {
+            const res = await fetch('/api/admin/relax');
+            if (res.ok) this.items = await res.json();
+        },
+
+        edit(item) {
+            this.editingId = item.id;
+            this.form = {
+                content_type: item.content_type,
+                title: item.title,
+                body_or_url: item.body_or_url,
+                tags: item.tags.join(', '),
+                is_published: item.is_published
+            };
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        async uploadMedia(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            this.uploading = true;
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/admin/relax/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    showToast({ message: data.detail || 'Upload media ke Cloudinary gagal.', type: 'error' });
+                    return;
+                }
+                this.form.body_or_url = data.secure_url || '';
+                this.uploadMeta = data;
+                if (!this.form.title) {
+                    this.form.title = data.original_filename || file.name.replace(/\.[^.]+$/, '');
+                }
+                showToast({ message: 'Media berhasil diunggah ke Cloudinary.', type: 'success' });
+            } catch {
+                showToast({ message: 'Tidak bisa terhubung ke layanan upload media.', type: 'error' });
+            } finally {
+                this.uploading = false;
+                event.target.value = '';
+            }
+        },
+
+        async save() {
+            const payload = {
+                content_type: this.form.content_type,
+                title: this.form.title,
+                body_or_url: this.form.body_or_url,
+                tags: this.form.tags.split(',').map(t => t.trim()).filter(Boolean),
+                is_published: this.form.is_published
+            };
+            const res = await fetch(this.editingId ? `/api/admin/relax/${this.editingId}` : '/api/admin/relax', {
+                method: this.editingId ? 'PATCH' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            showToast({ message: res.ok ? 'Konten relaksasi disimpan.' : 'Konten belum berhasil disimpan.', type: res.ok ? 'success' : 'error' });
+            if (res.ok) {
+                this.editingId = null;
+                this.uploadMeta = {};
+                this.form = { content_type: 'article', title: '', body_or_url: '', tags: '', is_published: true };
+                await this.fetchItems();
+            }
+        }
+    }));
+});
+</script>
+{% endblock %}

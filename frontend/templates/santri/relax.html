@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
+    <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800">Ruang Tenang</h2>
+        <p class="text-xs text-sage-400">Doa, dzikir, gambar, audio, video, dan ritual kecil penenang</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-6" x-data="relaxPage()" x-init="init()">
+    <div class="bg-gradient-to-br from-sand-100 via-white to-babyblue-50 border border-sage-100/40 rounded-4xl p-6 shadow-soft animate-fade-in-up">
+        <p class="text-xs uppercase tracking-[0.25em] text-sage-400 font-semibold">Calm Rituals</p>
+        <h3 class="text-2xl font-extrabold text-sage-800 mt-2">Pilih ritme tenang yang kamu butuhkan hari ini.</h3>
+        <div class="grid grid-cols-2 gap-3 mt-5">
+            <div class="rounded-3xl bg-white/90 p-4 border border-sage-100/40">
+                <p class="text-xs text-sage-300 uppercase tracking-[0.2em] font-semibold">Tasbih</p>
+                <p class="text-3xl font-extrabold text-sage-700 mt-2" x-text="tasbihCount"></p>
+                <div class="mt-4 flex gap-2">
+                    <button @click="tasbihCount++" class="flex-1 py-2 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Tambah</button>
+                    <button @click="tasbihCount=0" class="px-4 py-2 rounded-2xl bg-sand-100 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Reset</button>
+                </div>
+            </div>
+            <div class="rounded-3xl bg-white/90 p-4 border border-sage-100/40">
+                <p class="text-xs text-sage-300 uppercase tracking-[0.2em] font-semibold">Timer Fokus</p>
+                <p class="text-3xl font-extrabold text-sage-700 mt-2" x-text="formatTimer(timerSeconds)"></p>
+                <div class="mt-4 flex gap-2">
+                    <button @click="toggleTimer()" class="flex-1 py-2 rounded-2xl bg-gradient-to-r from-babyblue-300 to-sage-400 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="timerRunning ? 'Jeda' : 'Mulai'"></button>
+                    <button @click="resetTimer()" class="px-4 py-2 rounded-2xl bg-sand-100 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">25:00</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar animate-fade-in-up" style="animation-delay: 0.08s">
+        <template x-for="tab in tabs" :key="tab.value">
+            <button @click="activeTab = tab.value; fetchContent()" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" :class="activeTab === tab.value ? 'bg-sage-700 text-white' : 'bg-white/80 border border-sage-100/40 text-sage-500'">
+                <span x-text="tab.label"></span>
+            </button>
+        </template>
+    </div>
+
+    <div class="space-y-3 animate-fade-in-up" style="animation-delay: 0.16s">
+        <template x-if="items.length === 0">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-8 text-center text-sage-400">
+                <i class="ph ph-cloud-slash text-3xl block mb-3"></i>
+                <p class="text-sm font-medium">Belum ada konten untuk kategori ini.</p>
+                <p class="text-xs text-sage-300 mt-2" x-show="activeTab === 'audio'">Tempel URL gambar, MP3, MP4, atau YouTube dari panel BK/Admin agar langsung tampil di sini.</p>
+            </div>
+        </template>
+
+        <template x-for="item in items" :key="item.id">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 font-semibold" x-text="item.content_type"></p>
+                        <h4 class="text-lg font-bold text-sage-800 mt-2" x-text="item.title"></h4>
+                    </div>
+                    <div class="flex gap-1 flex-wrap justify-end">
+                        <template x-for="tag in item.tags.slice(0, 3)" :key="tag">
+                            <span class="text-[10px] px-2.5 py-1 rounded-full bg-sage-50 text-sage-400" x-text="tag"></span>
+                        </template>
+                    </div>
+                </div>
+                <template x-if="item.content_type === 'audio'">
+                    <div class="mt-4 space-y-3">
+                        <template x-if="isImageUrl(item.body_or_url)">
+                            <img :src="item.body_or_url" :alt="item.title" class="w-full rounded-3xl border border-sage-100/40 shadow-soft object-cover max-h-[24rem] bg-sage-50/50">
+                        </template>
+
+                        <template x-if="isYouTubeUrl(item.body_or_url)">
+                            <div class="relative rounded-3xl overflow-hidden border border-sage-100/40 bg-sage-950/90 aspect-video shadow-soft">
+                                <iframe
+                                    class="absolute inset-0 w-full h-full"
+                                    :src="youtubeEmbedUrl(item.body_or_url)"
+                                    title="YouTube player"
+                                    loading="lazy"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen>
+                                </iframe>
+                            </div>
+                        </template>
+
+                        <template x-if="!isYouTubeUrl(item.body_or_url) && isVideoUrl(item.body_or_url)">
+                            <video class="w-full rounded-3xl border border-sage-100/40 bg-sage-950/90 shadow-soft" controls playsinline preload="metadata">
+                                <source :src="item.body_or_url">
+                            </video>
+                        </template>
+
+                        <template x-if="!isImageUrl(item.body_or_url) && !isYouTubeUrl(item.body_or_url) && !isVideoUrl(item.body_or_url) && isAudioUrl(item.body_or_url)">
+                            <audio class="w-full rounded-2xl" controls preload="metadata">
+                                <source :src="item.body_or_url">
+                            </audio>
+                        </template>
+
+                        <template x-if="!isImageUrl(item.body_or_url) && !isYouTubeUrl(item.body_or_url) && !isVideoUrl(item.body_or_url) && !isAudioUrl(item.body_or_url)">
+                            <a :href="item.body_or_url" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                                <i class="ph ph-play-circle"></i> Buka Media
+                            </a>
+                        </template>
+                    </div>
+                </template>
+                <template x-if="item.content_type !== 'audio' && isImageUrl(item.body_or_url)">
+                    <img :src="item.body_or_url" :alt="item.title" class="w-full rounded-3xl border border-sage-100/40 shadow-soft object-cover max-h-[24rem] mt-4 bg-sage-50/50">
+                </template>
+                <template x-if="item.content_type !== 'audio' && !isImageUrl(item.body_or_url)">
+                    <p class="text-sm text-sage-600 leading-loose mt-4 whitespace-pre-wrap" x-text="item.body_or_url"></p>
+                </template>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('relaxPage', () => ({
+        tabs: [
+            { value: '', label: 'Semua' },
+            { value: 'doa', label: 'Doa' },
+            { value: 'dzikir', label: 'Dzikir' },
+            { value: 'article', label: 'Artikel' },
+            { value: 'audio', label: 'Media' },
+        ],
+        activeTab: '',
+        items: [],
+        tasbihCount: 0,
+        timerSeconds: 1500,
+        timerRunning: false,
+        timerHandle: null,
+
+        async init() {
+            await this.fetchContent();
+        },
+
+        async fetchContent() {
+            const query = this.activeTab ? `?content_type=${this.activeTab}` : '';
+            const res = await fetch(`/api/relax${query}`);
+            if (res.ok) this.items = await res.json();
+        },
+
+        isYouTubeUrl(url) {
+            if (!url) return false;
+            return /youtu\.be|youtube\.com/i.test(url);
+        },
+
+        isImageUrl(url) {
+            if (!url) return false;
+            return /\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(url) || /\/image\/upload\//i.test(url);
+        },
+
+        youtubeEmbedUrl(url) {
+            if (!url) return '';
+            try {
+                const parsed = new URL(url, window.location.origin);
+                const shortId = /youtu\.be$/i.test(parsed.hostname) ? parsed.pathname.replace(/^\/+/, '').split('/')[0] : '';
+                const videoId = parsed.searchParams.get('v') || shortId || (parsed.pathname.includes('/embed/') ? parsed.pathname.split('/embed/')[1]?.split(/[?&/]/)[0] : '');
+                if (!videoId) return url;
+                return `https://www.youtube.com/embed/${videoId}?rel=0&playsinline=1`;
+            } catch {
+                return url;
+            }
+        },
+
+        isVideoUrl(url) {
+            if (!url) return false;
+            return /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(url);
+        },
+
+        isAudioUrl(url) {
+            if (!url) return false;
+            return /\.(mp3|wav|m4a|aac|ogg|oga|flac)(\?.*)?$/i.test(url);
+        },
+
+        toggleTimer() {
+            this.timerRunning = !this.timerRunning;
+            if (this.timerRunning) {
+                this.timerHandle = setInterval(() => {
+                    if (this.timerSeconds > 0) {
+                        this.timerSeconds--;
+                    } else {
+                        this.timerRunning = false;
+                        clearInterval(this.timerHandle);
+                        showToast({ message: 'Sesi fokus selesai. Saatnya istirahat sejenak.', type: 'success' });
+                    }
+                }, 1000);
+            } else if (this.timerHandle) {
+                clearInterval(this.timerHandle);
+            }
+        },
+
+        resetTimer() {
+            this.timerSeconds = 1500;
+            this.timerRunning = false;
+            if (this.timerHandle) clearInterval(this.timerHandle);
+        },
+
+        formatTimer(seconds) {
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+    }));
+});
+</script>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/30 px-6 py-4 flex justify-around items-center z-20 pb-safe">
+    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[10px] font-medium">Beranda</span>
+    </a>
+    <a href="/santri/relax" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph-fill ph-headphones text-2xl"></i>
+        <span class="text-[10px] font-semibold">Tenang</span>
+    </a>
+    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-user text-2xl"></i>
+        <span class="text-[10px] font-medium">Profil</span>
+    </a>
+</div>
+{% endblock %}

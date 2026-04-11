@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800">Deletion Queue</h2>
+        <p class="text-xs text-sage-400">Akun dalam masa tenggang sebelum hard delete otomatis</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-3" x-data="deletionQueue()" x-init="fetchQueue()">
+    <template x-if="items.length === 0">
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-8 text-center text-sage-400">
+            <i class="ph ph-check-circle text-3xl block mb-3"></i>
+            <p class="text-sm font-medium">Queue kosong.</p>
+        </div>
+    </template>
+
+    <template x-for="item in items" :key="item.id">
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h4 class="font-bold text-sage-800" x-text="item.display_name"></h4>
+                    <p class="text-xs text-sage-400 mt-1" x-text="item.username + ' • ' + (item.cohort_label || 'Tanpa cohort')"></p>
+                    <p class="text-xs text-rose-400 mt-2" x-text="'Dihapus pada ' + formatDate(item.deleted_at)"></p>
+                </div>
+                <button @click="restore(item.id)" class="px-4 py-2.5 rounded-2xl bg-sage-50 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Pulihkan</button>
+            </div>
+        </div>
+    </template>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('deletionQueue', () => ({
+        items: [],
+
+        async fetchQueue() {
+            const res = await fetch('/api/admin/deletion-queue');
+            if (res.ok) this.items = await res.json();
+        },
+
+        async restore(id) {
+            const res = await fetch(`/api/admin/deletion-queue/${id}/restore`, { method: 'POST' });
+            showToast({ message: res.ok ? 'Akun dipulihkan dari queue.' : 'Pemulihan gagal.', type: res.ok ? 'success' : 'error' });
+            if (res.ok) await this.fetchQueue();
+        },
+
+        formatDate(iso) {
+            return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+    }));
+});
+</script>
+{% endblock %}

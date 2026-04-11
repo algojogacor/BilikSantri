@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, WebSocket, WebSocketDisconnect
 
 from backend.dependencies import require_daily_checkin, get_current_user_ws, get_current_user
-from backend.database import db
+from backend.database import AuditAction, db, write_audit_log
 from backend.models.chat import ChatMessageRequest, ChatSessionResponse, ChatMessageResponse
 from backend.services.encryption import encrypt_text, decrypt_text
 from backend.services.context_manager import get_santri_context, update_santri_context
@@ -23,6 +23,20 @@ from backend.services.anonymizer import generate_alias
 logger = logging.getLogger("uvicorn")
 
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
+
+
+def _serialize_messages(msg_rows: list[dict]) -> list[ChatMessageResponse]:
+    messages: list[ChatMessageResponse] = []
+    for m in msg_rows:
+        messages.append(
+            ChatMessageResponse(
+                id=m["id"],
+                sender=m["sender_role"],
+                content=decrypt_text(m["content_encrypted"]),
+                created_at=m["created_at"],
+            )
+        )
+    return messages
 
 
 @router.post("/session", response_model=ChatSessionResponse)
@@ -48,22 +62,13 @@ async def create_or_get_session(
             [session["id"]]
         )
 
-        messages = []
-        for m in msg_rows:
-            messages.append(ChatMessageResponse(
-                id=m["id"],
-                sender=m["sender_role"],
-                content=decrypt_text(m["content_encrypted"]),
-                created_at=m["created_at"]
-            ))
-
         return ChatSessionResponse(
             id=session["id"],
             session_type=session["session_type"],
             status=session["status"],
             created_at=session["created_at"],
             closed_at=session.get("closed_at"),
-            messages=messages
+            messages=_serialize_messages(msg_rows),
         )
 
     # Buat sesi baru
@@ -89,6 +94,152 @@ async def create_or_get_session(
         closed_at=None,
         messages=[]
     )
+
+
+@router.post("/session/human", response_model=ChatSessionResponse)
+async def create_or_get_human_session(
+    current_user: Annotated[dict, Depends(require_daily_checkin)]
+):
+    user_id = current_user["id"]
+    rows = await db.execute(
+        """
+        SELECT * FROM chat_sessions
+        WHERE user_id = ? AND session_type = 'human' AND status IN ('active', 'escalated')
+        ORDER BY created_at DESC
+        LIMIT 1
+        """,
+        [user_id],
+    )
+    if rows:
+        session = rows[0]
+        msg_rows = await db.execute(
+            "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+            [session["id"]],
+        )
+        return ChatSessionResponse(
+            id=session["id"],
+            session_type=session["session_type"],
+            status=session["status"],
+            created_at=session["created_at"],
+            closed_at=session.get("closed_at"),
+            messages=_serialize_messages(msg_rows),
+        )
+
+    now = datetime.now(timezone.utc).isoformat()
+    session_id = str(uuid.uuid4())
+    await db.execute(
+        """
+        INSERT INTO chat_sessions (id, user_id, session_type, status, identity_revealed, context_injected, created_at)
+        VALUES (?, ?, 'human', 'active', 0, ?, ?)
+        """,
+        [session_id, user_id, "Santri memulai percakapan anonim dengan Guru BK.", now],
+    )
+    await db.execute(
+        """
+        INSERT INTO messages (id, session_id, sender_role, content_encrypted, is_read, created_at)
+        VALUES (?, ?, 'ai', ?, 0, ?)
+        """,
+        [
+            str(uuid.uuid4()),
+            session_id,
+            encrypt_text("[SISTEM] Tiket anonim dibuat. Guru BK akan membalas dari ruang konselor."),
+            now,
+        ],
+    )
+    msg_rows = await db.execute(
+        "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+        [session_id],
+    )
+    await write_audit_log(
+        {
+            "id": str(uuid.uuid4()),
+            "actor_id": user_id,
+            "action": AuditAction.OPEN_TICKET,
+            "target_id": session_id,
+            "meta": '{"session_type":"human"}',
+            "ip_address": None,
+            "created_at": now,
+        }
+    )
+    return ChatSessionResponse(
+        id=session_id,
+        session_type="human",
+        status="active",
+        created_at=now,
+        closed_at=None,
+        messages=_serialize_messages(msg_rows),
+    )
+
+
+@router.get("/sessions")
+async def list_current_user_sessions(
+    current_user: Annotated[dict, Depends(get_current_user)],
+    session_type: str | None = None,
+):
+    conditions = ["user_id = ?"]
+    args: list[str] = [current_user["id"]]
+    if session_type in {"ai", "human"}:
+        conditions.append("session_type = ?")
+        args.append(session_type)
+
+    rows = await db.execute(
+        f"""
+        SELECT * FROM chat_sessions
+        WHERE {" AND ".join(conditions)}
+        ORDER BY created_at DESC
+        """,
+        args,
+    )
+
+    result = []
+    for row in rows:
+        last_msg = await db.execute(
+            """
+            SELECT sender_role, content_encrypted, created_at
+            FROM messages WHERE session_id = ?
+            ORDER BY created_at DESC LIMIT 1
+            """,
+            [row["id"]],
+        )
+        result.append(
+            {
+                "id": row["id"],
+                "session_type": row["session_type"],
+                "status": row["status"],
+                "created_at": row["created_at"],
+                "closed_at": row.get("closed_at"),
+                "identity_revealed": bool(int(row.get("identity_revealed") or 0)),
+                "last_message": decrypt_text(last_msg[0]["content_encrypted"]) if last_msg else None,
+            }
+        )
+    return result
+
+
+@router.get("/sessions/{session_id}")
+async def get_current_user_session_detail(
+    session_id: str,
+    current_user: Annotated[dict, Depends(get_current_user)],
+):
+    rows = await db.execute(
+        "SELECT * FROM chat_sessions WHERE id = ? AND user_id = ? LIMIT 1",
+        [session_id, current_user["id"]],
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Sesi tidak ditemukan.")
+    msg_rows = await db.execute(
+        "SELECT * FROM messages WHERE session_id = ? ORDER BY created_at ASC",
+        [session_id],
+    )
+    session = rows[0]
+    return {
+        "id": session["id"],
+        "session_type": session["session_type"],
+        "status": session["status"],
+        "created_at": session["created_at"],
+        "closed_at": session.get("closed_at"),
+        "identity_revealed": bool(int(session.get("identity_revealed") or 0)),
+        "messages": [item.model_dump() for item in _serialize_messages(msg_rows)],
+    }
 
 
 @router.post("/session/{session_id}/message")
@@ -217,6 +368,40 @@ async def close_session(
     return {"detail": "Sesi ditutup. Bot sedang menganalisis catatan baru."}
 
 
+@router.post("/sessions/{session_id}/close-human")
+async def close_human_session(
+    session_id: str,
+    current_user: Annotated[dict, Depends(require_daily_checkin)],
+):
+    rows = await db.execute(
+        """
+        SELECT * FROM chat_sessions
+        WHERE id = ? AND user_id = ? AND session_type = 'human' AND status IN ('active', 'escalated')
+        LIMIT 1
+        """,
+        [session_id, current_user["id"]],
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Tiket BK tidak ditemukan.")
+    now = datetime.now(timezone.utc).isoformat()
+    await db.execute(
+        "UPDATE chat_sessions SET status = 'closed', closed_at = ? WHERE id = ?",
+        [now, session_id],
+    )
+    await write_audit_log(
+        {
+            "id": str(uuid.uuid4()),
+            "actor_id": current_user["id"],
+            "action": AuditAction.CLOSE_TICKET,
+            "target_id": session_id,
+            "meta": '{"session_type":"human"}',
+            "ip_address": None,
+            "created_at": now,
+        }
+    )
+    return {"detail": "Tiket berhasil ditutup."}
+
+
 # ─── Group 6: Mode BK (WebSocket) ──────────────────────────────────────────────
 
 # Dictionary sementara menyimpan WebSocket connections
@@ -241,7 +426,7 @@ async def websocket_chat_bk(
 
     # Verifikasi sesi ada dan aktif
     sess_rows = await db.execute(
-        "SELECT * FROM chat_sessions WHERE id = ? AND status = 'active' AND session_type = 'human'",
+        "SELECT * FROM chat_sessions WHERE id = ? AND status IN ('active', 'escalated') AND session_type = 'human'",
         [session_id]
     )
     if not sess_rows:
@@ -324,6 +509,10 @@ async def reveal_identity(
 
     # Ambil data asli
     real_name = current_user.get("display_name", "Santri")
+    try:
+        real_name = decrypt_text(real_name) or real_name
+    except Exception:
+        pass
 
     # Injeksi system message (sender_role = 'ai' karena system-generated, CHECK constraint)
     msg_id = str(uuid.uuid4())
@@ -344,5 +533,17 @@ async def reveal_identity(
                 "content": system_msg,
                 "created_at": now
             })
+
+    await write_audit_log(
+        {
+            "id": str(uuid.uuid4()),
+            "actor_id": user_id,
+            "action": AuditAction.REVEAL_IDENTITY,
+            "target_id": session_id,
+            "meta": '{"identity_revealed": true}',
+            "ip_address": None,
+            "created_at": now,
+        }
+    )
 
     return {"detail": "Identitas berhasil diungkap ke konselor."}

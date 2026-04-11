@@ -5,12 +5,18 @@
     <title>404 — {{ app.name }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-white flex items-center justify-center min-h-screen">
-    <div class="text-center">
-        <p class="text-8xl mb-4">🔍</p>
-        <h1 class="text-2xl font-bold mb-2">Halaman Tidak Ditemukan</h1>
-        <p class="text-slate-400 mb-6">Halaman yang kamu cari tidak ada.</p>
-        <a href="/" class="text-blue-400 hover:underline">← Kembali ke Beranda</a>
+<body class="min-h-screen bg-[#f6f5ef] text-slate-800">
+    <div class="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-16">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(20,143,119,0.12),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(27,79,114,0.12),_transparent_30%)]"></div>
+        <div class="relative w-full max-w-xl rounded-[2rem] border border-white/70 bg-white/80 p-10 text-center shadow-[0_30px_80px_-24px_rgba(50,62,50,0.2)] backdrop-blur-xl">
+            <p class="mb-5 text-8xl">🔍</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-slate-400">404</p>
+            <h1 class="mt-3 text-3xl font-black text-slate-900">Halaman Tidak Ditemukan</h1>
+            <p class="mt-4 text-base leading-8 text-slate-500">Halaman yang kamu cari tidak tersedia di {{ app.name }} atau mungkin sudah dipindahkan.</p>
+            <a href="/" class="mt-8 inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                Kembali ke Beranda
+            </a>
+        </div>
     </div>
 </body>
 </html>

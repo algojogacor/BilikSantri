@@ -15,8 +15,10 @@ from slowapi.errors import RateLimitExceeded
 from backend.config import settings
 from backend.database import close_db, db, init_db
 from backend.dependencies import limiter
-from backend.routers import auth, mood, chat, bk_dashboard, views
-from backend.services.scheduler import start_scheduler, shutdown_scheduler
+from backend.routers import auth, mood, chat, bk_dashboard, journal, relax, admin, profile
+from backend.routers import views_v2 as views
+from backend.services.bootstrap_admin import ensure_bootstrap_admin
+from backend.services.scheduler_jobs import start_scheduler, shutdown_scheduler
 
 # ─── Inisialisasi FastAPI ──────────────────────────────────────────────────────
 app = FastAPI(
@@ -66,6 +68,11 @@ app.include_router(auth.router)
 app.include_router(mood.router)
 app.include_router(chat.router)
 app.include_router(bk_dashboard.router)
+app.include_router(journal.router)
+app.include_router(relax.router)
+app.include_router(relax.admin_router)
+app.include_router(admin.router)
+app.include_router(profile.router)
 app.include_router(views.router)
 
 # ─── Root ─────────────────────────────────────────────────────────────────────
@@ -89,6 +96,7 @@ async def on_startup():
     Grup 2: inisialisasi koneksi database Turso.
     """
     await init_db()
+    await ensure_bootstrap_admin()
     start_scheduler()
     mode = "[DEV] Development" if settings.debug else "[PROD] Production"
     print(f"[OK] {settings.app_name} berjalan di http://{settings.host}:{settings.port}")

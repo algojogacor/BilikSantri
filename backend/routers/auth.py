@@ -34,6 +34,12 @@ async def register(user_data: UserCreate):
     Endpoint untuk membuat akun santri atau BK baru.
     Username harus unik. Password akan di-hash. Display Name akan dienkripsi.
     """
+    if not settings.allow_public_register:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Pendaftaran publik dimatikan. Akun dibuat oleh institusi atau petugas BK."
+        )
+
     # Cek apakah username sudah ada
     existing_user = await get_user_by_username(user_data.username)
     if existing_user:

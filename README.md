@@ -1,130 +1,166 @@
-# BilikSantri 🕌
+# BilikSantri
 
-> **Platform Konseling Digital untuk Institusi Pendidikan**  
-> Versi 1.0.0 — Phase 1 MVP
+Platform konseling digital untuk institusi pendidikan dengan alur santri, BK, dan admin dalam satu aplikasi web.
 
----
+## Quick Start
 
-## 🚀 Quick Start (Development)
+### 1. Siapkan environment file
 
-### 1. Clone & Setup Environment
-
-```bash
-git clone <repo-url>
-cd bilik-santri
-
-# Salin template environment
-cp .env.example .env
-# Edit .env dan isi semua nilai yang diperlukan
+PowerShell:
+```powershell
+Copy-Item .env.example .env
 ```
 
-### 2. Generate Security Keys
+Bash:
+```bash
+cp .env.example .env
+```
+
+Isi semua placeholder penting di `.env`, minimal:
+- `SECRET_KEY`
+- `ENCRYPTION_KEY`
+- `TURSO_DATABASE_URL`
+- `TURSO_AUTH_TOKEN`
+- satu provider AI, misalnya `GEMINI_API_KEY`
+
+Opsional tapi disarankan:
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+### 2. Generate key keamanan
 
 ```bash
-# Secret Key untuk JWT
 python -c "import secrets; print(secrets.token_hex(32))"
-
-# Fernet Key untuk enkripsi data
 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-Masukkan hasil output ke `.env` di `SECRET_KEY` dan `ENCRYPTION_KEY`.
+Masukkan hasilnya ke `SECRET_KEY` dan `ENCRYPTION_KEY`.
 
-### 3. Jalankan dengan Docker
+### 3. Install dependency
 
 ```bash
-# Production
-docker compose up -d
-
-# Development (hot-reload)
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+pip install -r requirements.txt
 ```
 
-### 4. Jalankan Lokal (tanpa Docker)
+### 4. Jalankan aplikasi
 
 ```bash
-# Install dependencies
-pip install -r requirements.txt
-
-# Jalankan server
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Buka browser di: **http://localhost:8000**  
-API Docs (dev only): **http://localhost:8000/docs**
+Buka:
+- `http://localhost:8000`
+- `http://localhost:8000/docs` jika `DEBUG=true`
 
----
+## Login dan Role
 
-## 🏗️ Struktur Folder
+Semua role login dari halaman yang sama: `/login`.
 
+Role yang tersedia:
+- `santri`
+- `bk`
+- `admin`
+
+### Admin pertama
+
+Admin pertama dibuat otomatis dari `.env` jika belum ada akun admin sama sekali.
+Gunakan variabel berikut:
+- `BOOTSTRAP_ADMIN_USERNAME`
+- `BOOTSTRAP_ADMIN_PASSWORD`
+- `BOOTSTRAP_ADMIN_DISPLAY_NAME`
+
+Alur:
+1. isi kredensial bootstrap admin di `.env`
+2. start aplikasi
+3. login sebagai admin dari `/login`
+4. segera ganti password admin di halaman profil
+5. setelah itu admin berikutnya bisa dibuat dari menu `Manajemen Pengguna`
+
+### Registrasi publik
+
+Registrasi publik default-nya mati.
+Jika ingin tetap mematikan self-register sesuai blueprint, biarkan:
+- `ALLOW_PUBLIC_REGISTER=false`
+
+## Fitur Utama
+
+### Santri
+- mood check-in harian
+- chat AI counselor
+- chat anonim dengan BK
+- jurnal pribadi
+- Ruang Tenang
+- ganti password sendiri
+- logout dan optional self-delete
+
+### BK
+- dashboard analitik dasar
+- inbox kasus dan tindak lanjut
+- manajemen pengguna untuk akun santri dan BK
+- reset password akun
+- kelola konten Ruang Tenang
+- ganti password sendiri dan logout
+
+### Admin
+- semua kemampuan BK
+- bootstrap dan pembuatan akun admin lanjutan
+- manajemen cohort
+- deletion queue
+- operasi sensitif seperti restore dan bulk delete
+
+## Ruang Tenang
+
+Ruang Tenang mendukung:
+- teks artikel, doa, dan dzikir
+- gambar
+- audio
+- video
+- embed YouTube
+
+### Media upload
+
+Jika Cloudinary diisi di `.env`, BK/Admin bisa upload media langsung dari panel `Kelola Ruang Tenang`.
+
+Dukungan saat ini:
+- gambar: `jpg`, `jpeg`, `png`, `webp`, `gif`, `avif`
+- audio: `mp3`, `wav`, `m4a`, `aac`, `ogg`, `flac`
+- video: `mp4`, `webm`, `mov`, `m4v`, `ogv`
+- link YouTube manual tetap bisa dipaste tanpa Cloudinary
+
+## White-label
+
+Yang bisa diganti dari `.env`:
+- `APP_NAME`
+- `APP_TAGLINE`
+- `USER_LABEL`
+- `COUNSELOR_LABEL`
+- `PRIMARY_COLOR`
+- `ACCENT_COLOR`
+- `AI_SYSTEM_PROMPT`
+
+Logo bisa diganti di:
+- `frontend/static/assets/logo.png`
+
+## Struktur Ringkas
+
+```text
+backend/                 FastAPI app, routers, services, models
+frontend/templates/      Jinja templates
+frontend/static/         CSS, JS, assets
+migrations/              SQL migrations
+.env.example             Template konfigurasi
 ```
-bilik-santri/
-├── backend/
-│   ├── main.py          # Entry point FastAPI
-│   ├── config.py        # SEMUA env vars dimuat di sini
-│   ├── database.py      # Koneksi Turso + helpers
-│   ├── dependencies.py  # Auth middleware
-│   ├── routers/         # HTTP & WebSocket endpoints
-│   ├── services/        # Business logic
-│   ├── models/          # Pydantic schemas
-│   └── utils/           # Helper utilities
-├── frontend/
-│   ├── static/          # CSS, JS, assets
-│   └── templates/       # Jinja2 HTML templates
-├── migrations/          # SQL migration files
-├── .env.example         # Template variabel lingkungan
-├── Dockerfile
-└── docker-compose.yml
-```
 
----
+## Catatan Keamanan
 
-## ⚙️ Tech Stack
+- jangan commit `.env`
+- ganti semua placeholder secret sebelum deploy
+- jika secret pernah terekspos, lakukan rotate di provider terkait
+- setelah bootstrap admin berhasil dipakai, segera ganti password admin
 
-| Layer | Teknologi |
-|---|---|
-| Backend | Python 3.12 + FastAPI |
-| Frontend | HTML5 + Tailwind CSS + HTMX + Alpine.js |
-| Database | Turso (libSQL — SQLite di cloud) |
-| Auth | JWT + HttpOnly Cookie |
-| Enkripsi | Fernet (cryptography) |
-| AI | Gemini API (default) — bisa diganti OpenAI/Ollama |
-| Background Jobs | APScheduler |
-| Deployment | Docker + Docker Compose |
+## Status Template
 
----
+`.env.example` disiapkan sebagai template onboarding dan harus tetap berisi placeholder, bukan secret asli.
 
-## 🔑 Variabel Lingkungan Penting
-
-Lihat `.env.example` untuk daftar lengkap. Variabel **wajib** untuk memulai:
-
-| Variabel | Keterangan |
-|---|---|
-| `SECRET_KEY` | JWT secret (min. 32 karakter) |
-| `ENCRYPTION_KEY` | Fernet key untuk enkripsi |
-| `TURSO_DATABASE_URL` | URL database Turso |
-| `TURSO_AUTH_TOKEN` | Token auth Turso |
-| `GEMINI_API_KEY` | API key Gemini (jika `AI_PROVIDER=gemini`) |
-
----
-
-## 🤝 White-label
-
-Ubah 4 hal berikut untuk deploy ke institusi berbeda:
-
-1. `.env`: ubah `APP_NAME`, `USER_LABEL`, `COUNSELOR_LABEL`, `PRIMARY_COLOR`
-2. `.env`: ubah `AI_SYSTEM_PROMPT` sesuai persona institusi
-3. `frontend/static/assets/logo.png`: ganti logo
-4. `docker compose up` — selesai!
-
----
-
-## 📋 Roadmap
-
-- **Phase 1** ✅ Scaffolding, Auth, Mood Check-in, Chat AI, Chat BK, Dashboard BK
-- **Phase 2** 🔄 Jurnal, Pojok Relaksasi, Analytics, Eskalasi Otomatis
-- **Phase 3** 📅 PDF Reports, Manajemen Cohort, White-label UI, Testing
-
----
-
-> *BilikSantri adalah platform pendukung kesehatan mental, bukan pengganti layanan konseling profesional.*
+BilikSantri adalah platform pendukung kesehatan mental, bukan pengganti layanan konseling profesional.

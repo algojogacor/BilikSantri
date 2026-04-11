@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3 animate-fade-in-down">
+    <div class="flex items-center gap-3">
+        <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <i class="ph ph-arrow-left text-xl"></i>
+        </button>
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sage-200 to-sage-300 text-white flex items-center justify-center">
+                <i class="ph-fill ph-chats-circle text-xl"></i>
+            </div>
+            <div>
+                <h2 class="text-sm font-bold text-sage-800 leading-tight">{{ app.counselor_label }}</h2>
+                <p class="text-[10px] text-sage-400 font-medium" x-data="{ ready: false }">Chat anonim real-time</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 pb-24 flex flex-col gap-4" x-data="bkChat()" x-init="init()">
+    <div class="text-center mb-2 px-4 animate-fade-in">
+        <span class="text-[11px] bg-sage-50 text-sage-400 py-2.5 px-5 rounded-3xl font-medium leading-loose inline-block">
+            Kamu tampil anonim sebagai {{ app.user_label }} sampai memilih ungkap identitas.
+        </span>
+    </div>
+
+    <template x-for="msg in messages" :key="msg.id">
+        <div class="flex w-full animate-fade-in-up" :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
+            <div class="max-w-[80%] rounded-3xl px-5 py-3.5 shadow-sm text-sm leading-relaxed"
+                 :class="msg.sender === 'user' ? 'bg-gradient-to-br from-sage-400 to-sage-500 text-white rounded-br-lg' : 'bg-white/90 text-sage-700 border border-sage-100/30 rounded-bl-lg'">
+                <p class="whitespace-pre-wrap" x-text="msg.content"></p>
+                <span class="text-[10px] block mt-2 opacity-60 text-right" x-text="formatTime(msg.created_at)"></span>
+            </div>
+        </div>
+    </template>
+
+    <div id="bk-chat-anchor"></div>
+</div>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20" x-data="{ localTextInput: '' }">
+    <div class="flex justify-between items-center mb-2.5 px-1">
+        <button @click="window.dispatchEvent(new CustomEvent('reveal-bk-identity'))" class="text-[10px] bg-lilac-50 text-lilac-400 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] hover:bg-lilac-100">
+            <i class="ph-fill ph-lock-key-open text-xs"></i> Ungkap Identitas
+        </button>
+        <button @click="window.dispatchEvent(new CustomEvent('close-bk-ticket'))" class="text-[10px] bg-sand-100 text-sage-600 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <i class="ph ph-check-circle text-xs"></i> Tutup Tiket
+        </button>
+    </div>
+
+    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-bk-msg', { detail: localTextInput })); localTextInput=''" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
+        <input type="text" x-model="localTextInput" class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" placeholder="Ketik pesan..." required autocomplete="off">
+        <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <i class="ph-fill ph-paper-plane-right"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('bkChat', () => ({
+        sessionId: null,
+        ws: null,
+        messages: [],
+
+        async init() {
+            const res = await fetch('/api/chat/session/human', { method: 'POST' });
+            if (!res.ok) {
+                showToast({ message: 'Tiket BK belum bisa dibuka.', type: 'error' });
+                return;
+            }
+            const data = await res.json();
+            this.sessionId = data.id;
+            this.messages = data.messages || [];
+            this.connectSocket();
+            this.scrollToBottom();
+
+            window.addEventListener('send-bk-msg', (event) => this.sendMessage(event.detail));
+            window.addEventListener('reveal-bk-identity', () => this.revealIdentity());
+            window.addEventListener('close-bk-ticket', () => this.closeTicket());
+        },
+
+        connectSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+            this.ws = new WebSocket(`${protocol}://${window.location.host}/api/chat/ws/${this.sessionId}`);
+            this.ws.onmessage = (event) => {
+                const payload = JSON.parse(event.data);
+                this.messages.push(payload);
+                this.scrollToBottom();
+            };
+            this.ws.onopen = () => showToast({ message: 'Ruang konselor tersambung.', type: 'success', duration: 1500 });
+            this.ws.onclose = () => showToast({ message: 'Koneksi chat selesai.', type: 'info' });
+        },
+
+        sendMessage(text) {
+            if (!text || !text.trim() || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+            this.ws.send(text.trim());
+        },
+
+        async revealIdentity() {
+            if (!confirm('Ungkap identitas aslimu ke {{ app.counselor_label }}?')) return;
+            const res = await fetch(`/api/chat/sessions/${this.sessionId}/reveal-identity`, { method: 'POST' });
+            showToast({ message: res.ok ? 'Identitas telah diungkap.' : 'Gagal mengungkap identitas.', type: res.ok ? 'success' : 'error' });
+        },
+
+        async closeTicket() {
+            if (!confirm('Tutup tiket ini?')) return;
+            const res = await fetch(`/api/chat/sessions/${this.sessionId}/close-human`, { method: 'POST' });
+            if (res.ok) {
+                showToast({ message: 'Tiket ditutup.', type: 'success' });
+                window.setTimeout(() => window.location.href = '/santri/dashboard', 700);
+            } else {
+                showToast({ message: 'Tiket belum berhasil ditutup.', type: 'error' });
+            }
+        },
+
+        scrollToBottom() {
+            setTimeout(() => {
+                const anchor = document.getElementById('bk-chat-anchor');
+                if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
+        },
+
+        formatTime(iso) {
+            return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+    }));
+});
+</script>
+{% endblock %}

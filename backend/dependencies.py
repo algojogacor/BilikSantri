@@ -64,10 +64,11 @@ async def get_current_user_ws(websocket: WebSocket, token: str | None = Query(No
     Dependency untuk WebSocket: membaca token dari query string ?token=...
     Digunakan khusus saat koneksi WS awal karena JS tidak bisa kirim Authorization header mudah.
     """
-    if not token:
+    actual_token = token or websocket.cookies.get("access_token") or websocket.cookies.get("refresh_token")
+    if not actual_token:
         return None
         
-    payload = decode_token(token)
+    payload = decode_token(actual_token)
     if payload is None:
         return None
 

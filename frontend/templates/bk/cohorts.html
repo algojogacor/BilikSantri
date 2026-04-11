@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
+    <button onclick="window.location.href='/bk/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800">Manajemen Cohort</h2>
+        <p class="text-xs text-sage-400">Buat label angkatan dan reset akun satu cohort sekaligus</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-5" x-data="cohortAdmin()" x-init="init()">
+    <div class="bg-white/90 border border-sage-100/40 rounded-3xl p-5 shadow-soft">
+        <div class="grid md:grid-cols-2 gap-3">
+            <input x-model="form.label" type="text" placeholder="Label cohort, misal Angkatan 2025" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+            <input x-model="form.description" type="text" placeholder="Deskripsi opsional" class="rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-3 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30">
+        </div>
+        <button @click="createCohort()" class="mt-4 px-5 py-3 rounded-2xl bg-gradient-to-r from-sage-400 to-sage-500 text-white text-sm font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Tambah Cohort</button>
+    </div>
+
+    <div class="space-y-3">
+        <template x-for="cohort in cohorts" :key="cohort.id">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-sage-800" x-text="cohort.label"></h4>
+                        <p class="text-xs text-sage-400 mt-1" x-text="cohort.description || 'Tanpa deskripsi'"></p>
+                        <p class="text-xs text-sage-300 mt-2" x-text="`${cohort.active_santri || 0} santri aktif`"></p>
+                    </div>
+                    <button @click="previewReset(cohort)" class="px-4 py-2.5 rounded-2xl bg-rose-50 text-rose-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Reset Cohort</button>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('cohortAdmin', () => ({
+        cohorts: [],
+        form: { label: '', description: '' },
+
+        async init() { await this.fetchCohorts(); },
+
+        async fetchCohorts() {
+            const res = await fetch('/api/admin/cohorts');
+            if (res.ok) this.cohorts = await res.json();
+        },
+
+        async createCohort() {
+            const res = await fetch('/api/admin/cohorts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(this.form)
+            });
+            showToast({ message: res.ok ? 'Cohort baru ditambahkan.' : 'Cohort gagal dibuat.', type: res.ok ? 'success' : 'error' });
+            if (res.ok) {
+                this.form = { label: '', description: '' };
+                await this.fetchCohorts();
+            }
+        },
+
+        async previewReset(cohort) {
+            const detail = await fetch(`/api/admin/cohorts/${cohort.id}`).then(r => r.json());
+            const summary = detail.summary;
+            const confirmation = prompt(
+                `Ketik ulang label "${cohort.label}" untuk reset.\n\n` +
+                `${summary.user_count || 0} akun • ${summary.session_count || 0} sesi • ${summary.mood_count || 0} mood log`
+            );
+            if (!confirmation) return;
+            const res = await fetch(`/api/admin/cohorts/${cohort.id}/users`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ confirmation_label: confirmation })
+            });
+            const data = await res.json();
+            showToast({ message: res.ok ? `Reset cohort selesai: ${data.deleted_ids.length} akun.` : (data.detail || 'Reset cohort gagal.'), type: res.ok ? 'success' : 'error' });
+            if (res.ok) await this.fetchCohorts();
+        }
+    }));
+});
+</script>
+{% endblock %}

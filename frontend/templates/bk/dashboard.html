@@ -4,11 +4,11 @@
 <div class="px-6 pt-10 pb-5 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md">
     <div class="flex justify-between items-center">
         <div class="animate-fade-in">
-            <p class="text-xs font-semibold tracking-widest text-sage-400 uppercase mb-1.5">Guru BK</p>
+            <p class="text-xs font-semibold tracking-widest text-sage-400 uppercase mb-1.5">{{ app.counselor_label }}</p>
             <h2 class="text-2xl font-extrabold text-sage-800">Ruang Jaga Minda</h2>
         </div>
         <button onclick="window.location.href='/bk/profile'" 
-                class="w-11 h-11 rounded-2xl bg-sage-100/60 flex items-center justify-center text-sage-500 hover:bg-sage-200/60 hover:text-sage-600 transition-all duration-300 hover:scale-105 active:scale-95" 
+                class="w-11 h-11 rounded-2xl bg-sage-100/60 flex items-center justify-center text-sage-500 hover:bg-sage-200/60 hover:text-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" 
                 title="Profil & Logout">
             <i class="ph-fill ph-user text-xl"></i>
         </button>
@@ -17,23 +17,23 @@
 {% endblock %}
 
 {% block content %}
-<div class="px-6 py-4 space-y-7 pb-28">
+<div class="px-6 py-4 space-y-7 pb-28" x-data="bkHome()" x-init="fetchOverview()">
 
     <!-- KPI Cards -->
     <div class="grid grid-cols-2 gap-4 animate-fade-in-up">
-        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft hover:shadow-float transition-all duration-500 cursor-pointer group">
-            <div class="w-10 h-10 rounded-2xl bg-sand-100 text-sand-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-500">
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <div class="w-10 h-10 rounded-2xl bg-sand-100 text-sand-500 flex items-center justify-center mb-3 transition-all duration-300 ease-out group-hover:scale-105">
                 <i class="ph-fill ph-warning-circle text-xl"></i>
             </div>
-            <h4 class="font-extrabold text-3xl text-sage-800">2</h4>
+            <h4 class="font-extrabold text-3xl text-sage-800" x-text="overview.open_escalations !== undefined ? overview.open_escalations : '—'"></h4>
             <p class="text-[11px] text-sage-400 mt-1.5 leading-tight">Kasus Darurat</p>
         </div>
         
-        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft hover:shadow-float transition-all duration-500 cursor-pointer group">
-            <div class="w-10 h-10 rounded-2xl bg-babyblue-50 text-babyblue-300 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-500">
+        <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-6 shadow-soft cursor-pointer group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <div class="w-10 h-10 rounded-2xl bg-babyblue-50 text-babyblue-300 flex items-center justify-center mb-3 transition-all duration-300 ease-out group-hover:scale-105">
                 <i class="ph-fill ph-tray text-xl"></i>
             </div>
-            <h4 class="font-extrabold text-3xl text-sage-800">14</h4>
+            <h4 class="font-extrabold text-3xl text-sage-800" x-text="overview.active_sessions !== undefined ? overview.active_sessions : '—'"></h4>
             <p class="text-[11px] text-sage-400 mt-1.5 leading-tight">Antrean Baru</p>
         </div>
     </div>
@@ -46,19 +46,19 @@
         </h4>
         
         <div class="space-y-3">
-            <a href="/bk/inbox" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft hover:shadow-float hover:border-sage-200/50 transition-all duration-500 group">
-                <div class="w-12 h-12 rounded-2xl bg-babyblue-50 text-babyblue-300 flex items-center justify-center text-xl group-hover:scale-110 transition-transform duration-500">
+            <a href="/bk/inbox" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-babyblue-50 text-babyblue-300 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-inbox"></i>
                 </div>
                 <div class="ml-5">
                     <h5 class="font-bold text-sage-800">Inbox Kasus</h5>
-                    <p class="text-xs text-sage-400 mt-0.5">Pantau chat santri dan tiket eskalasi</p>
+                    <p class="text-xs text-sage-400 mt-0.5">Pantau chat {{ app.user_label|lower }} dan tiket eskalasi</p>
                 </div>
                 <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
             </a>
 
-            <a href="/bk/kohort" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft hover:shadow-float hover:border-sage-200/50 transition-all duration-500 group">
-                <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform duration-500">
+            <a href="/bk/kohort" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-400 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-users"></i>
                 </div>
                 <div class="ml-5">
@@ -68,8 +68,8 @@
                 <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
             </a>
             
-            <a href="/bk/audit-log" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft hover:shadow-float hover:border-sage-200/50 transition-all duration-500 group">
-                <div class="w-12 h-12 rounded-2xl bg-lilac-50 text-lilac-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform duration-500">
+            <a href="/bk/audit-log" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-lilac-50 text-lilac-400 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
                     <i class="ph-fill ph-file-text"></i>
                 </div>
                 <div class="ml-5">
@@ -78,22 +78,92 @@
                 </div>
                 <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
             </a>
+
+            <a href="/bk/reports" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-sand-100 text-sand-500 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
+                    <i class="ph-fill ph-chart-line-up"></i>
+                </div>
+                <div class="ml-5">
+                    <h5 class="font-bold text-sage-800">Laporan Mingguan</h5>
+                    <p class="text-xs text-sage-400 mt-0.5">Unduh CSV/PDF dan arsip laporan</p>
+                </div>
+                <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
+            </a>
+
+            <a href="/bk/users" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-babyblue-50 text-babyblue-300 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
+                    <i class="ph-fill ph-user-list"></i>
+                </div>
+                <div class="ml-5">
+                    <h5 class="font-bold text-sage-800">Manajemen User</h5>
+                    <p class="text-xs text-sage-400 mt-0.5">Tambah akun, import CSV, reset password</p>
+                </div>
+                <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
+            </a>
+
+            <a href="/bk/relax" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-lilac-50 text-lilac-400 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
+                    <i class="ph-fill ph-headphones"></i>
+                </div>
+                <div class="ml-5">
+                    <h5 class="font-bold text-sage-800">Kelola Ruang Tenang</h5>
+                    <p class="text-xs text-sage-400 mt-0.5">Tambah gambar, doa, dzikir, audio, dan video</p>
+                </div>
+                <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
+            </a>
+
+            {% if user.role == 'admin' %}
+            <a href="/bk/cohorts" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-400 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
+                    <i class="ph-fill ph-stack"></i>
+                </div>
+                <div class="ml-5">
+                    <h5 class="font-bold text-sage-800">Reset Cohort</h5>
+                    <p class="text-xs text-sage-400 mt-0.5">Soft delete satu angkatan penuh</p>
+                </div>
+                <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
+            </a>
+
+            <a href="/bk/deletion-queue" class="flex items-center p-5 bg-white/80 border border-sage-100/30 rounded-3xl shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-sage-200/50 active:scale-[0.98] group">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-400 flex items-center justify-center text-xl transition-all duration-300 ease-out group-hover:scale-105">
+                    <i class="ph-fill ph-clock-countdown"></i>
+                </div>
+                <div class="ml-5">
+                    <h5 class="font-bold text-sage-800">Deletion Queue</h5>
+                    <p class="text-xs text-sage-400 mt-0.5">Pulihkan akun sebelum hard delete</p>
+                </div>
+                <i class="ph-bold ph-caret-right ml-auto text-sage-200 group-hover:text-sage-400 group-hover:translate-x-1 transition-all duration-300"></i>
+            </a>
+
+            {% endif %}
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('bkHome', () => ({
+        overview: {},
+        async fetchOverview() {
+            const res = await fetch('/api/bk/analytics/overview');
+            if (res.ok) this.overview = await res.json();
+        }
+    }));
+});
+</script>
 {% endblock %}
 
 {% block bottom_nav %}
 <div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/30 px-6 py-4 flex justify-around items-center z-20 pb-safe">
-    <a href="/bk/dashboard" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300">
+    <a href="/bk/dashboard" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph-fill ph-house text-2xl"></i>
         <span class="text-[10px] font-semibold">Beranda</span>
     </a>
-    <a href="/bk/inbox" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300">
+    <a href="/bk/inbox" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-inbox text-2xl"></i>
         <span class="text-[10px] font-medium">Inbox</span>
     </a>
-    <a href="/bk/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300">
+    <a href="/bk/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
         <i class="ph ph-user text-2xl"></i>
         <span class="text-[10px] font-medium">Profil</span>
     </a>

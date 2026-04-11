@@ -3,7 +3,7 @@
 {% block header %}
 <div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3 animate-fade-in-down">
     <div class="flex items-center gap-3">
-        <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300">
+        <button onclick="history.back()" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph ph-arrow-left text-xl"></i>
         </button>
         <div class="flex items-center gap-3">
@@ -11,7 +11,7 @@
                 <i class="ph-fill ph-chats-circle text-xl"></i>
             </div>
             <div>
-                <h2 class="text-sm font-bold text-sage-800 leading-tight">Konselor BK</h2>
+                <h2 class="text-sm font-bold text-sage-800 leading-tight">{{ app.counselor_label }}</h2>
                 <div class="flex items-center gap-1.5" x-data="{ wsStatus: 'connecting' }">
                     <div class="w-1.5 h-1.5 rounded-full animate-pulse-soft" :class="wsStatus === 'connected' ? 'bg-sage-400' : 'bg-sand-400'"></div>
                     <p class="text-[10px] text-sage-400 font-medium" x-text="wsStatus === 'connected' ? 'Tersambung' : 'Menyambungkan...'"></p>
@@ -26,7 +26,7 @@
 <div class="px-4 py-6 pb-24 flex flex-col gap-4" id="ws-chat-container">
     <div class="text-center mb-2 px-4 animate-fade-in">
         <span class="text-[11px] bg-sage-50 text-sage-400 py-2.5 px-5 rounded-3xl font-medium leading-loose inline-block">
-            Percakapan langsung dengan Guru BK.<br>Segala interaksi bersifat anonim & aman 🍃
+            Percakapan langsung dengan {{ app.counselor_label }}.<br>Segala interaksi bersifat anonim & aman 🍃
         </span>
     </div>
 </div>
@@ -36,8 +36,8 @@
 <div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-3 pb-safe z-20">
     <!-- Reveal Identity -->
     <div class="flex justify-between items-center mb-2.5 px-1">
-        <button onclick="revealIdentity()" class="text-[10px] bg-lilac-50 text-lilac-400 px-3 py-1.5 rounded-full font-semibold hover:bg-lilac-100 transition-all duration-300 flex items-center gap-1.5 shadow-sm">
-            <i class="ph-fill ph-lock-key-open text-xs"></i> Izinkan BK Lihat Namaku
+        <button onclick="revealIdentity()" class="text-[10px] bg-lilac-50 text-lilac-400 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] hover:bg-lilac-100">
+            <i class="ph-fill ph-lock-key-open text-xs"></i> Izinkan {{ app.counselor_label }} Lihat Namaku
         </button>
     </div>
 
@@ -46,7 +46,7 @@
                class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" 
                placeholder="Ketik pesan..." required autocomplete="off">
         <button type="submit" 
-                class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 shadow-sm active:scale-95">
+                class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph-fill ph-paper-plane-right"></i>
         </button>
     </form>
@@ -57,7 +57,7 @@ let ws = null;
 let currentSessionId = null;
 
 async function initBKChat() {
-    alert("Fitur WebSocket segera dikonfigurasi.");
+    showToast({ message: 'Template lawas ini sudah digantikan oleh versi chat real-time terbaru.', type: 'info' });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -77,8 +77,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function revealIdentity() {
-    if(confirm("Apakah kamu yakin ingin mengungkap identitas aslimu ke Guru BK untuk sesi ini?")) {
-        alert("Identitas telah diungkap.");
+    if(confirm("Apakah kamu yakin ingin mengungkap identitas aslimu ke {{ app.counselor_label }} untuk sesi ini?")) {
+        showToast({ message: 'Identitas telah diungkap.', type: 'success' });
     }
 }
 

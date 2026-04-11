@@ -33,7 +33,7 @@
                     <i class="ph ph-identification-card text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
                 </div>
                 <input type="text" name="display_name"
-                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300" 
+                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg" 
                     placeholder="Nama Lengkap" required>
             </div>
 
@@ -43,7 +43,7 @@
                     <i class="ph ph-user text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
                 </div>
                 <input type="text" name="username"
-                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300" 
+                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg" 
                     placeholder="NIS / NIP / Username" required>
             </div>
             
@@ -53,7 +53,7 @@
                     <i class="ph ph-lock-key text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
                 </div>
                 <input type="password" name="password"
-                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300" 
+                    class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg" 
                     placeholder="Kata Sandi (Min. 6 Karakter)" minlength="6" required>
             </div>
 
@@ -63,10 +63,10 @@
                     <i class="ph ph-users text-sage-300 group-focus-within:text-sage-500 transition-colors duration-300"></i>
                 </div>
                 <select name="role"
-                    class="block w-full pl-11 pr-10 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-600 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 appearance-none" 
+                    class="block w-full pl-11 pr-10 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-600 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 appearance-none hover:-translate-y-1 hover:shadow-lg" 
                     required>
-                    <option value="santri">Saya Santri</option>
-                    <option value="bk">Saya Guru BK</option>
+                    <option value="santri">Saya {{ app.user_label }}</option>
+                    <option value="bk">Saya {{ app.counselor_label }}</option>
                 </select>
                 <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                     <i class="ph ph-caret-down text-sage-300"></i>
@@ -76,7 +76,7 @@
             <!-- Submit -->
             <div class="pt-2">
                 <button type="submit" 
-                        class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 shadow-soft hover:shadow-float active:scale-[0.98] flex justify-center items-center gap-2"
+                        class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] flex justify-center items-center gap-2"
                         x-bind:class="{ 'opacity-70 cursor-not-allowed': isLoading }"
                         x-bind:disabled="isLoading">
                     <span x-show="!isLoading" class="flex items-center gap-2"><i class="ph-fill ph-leaf"></i> Daftar Sekarang</span>
@@ -94,7 +94,7 @@
         <!-- Login Link -->
         <div class="mt-10 text-center border-t border-sage-100/40 pt-6 w-full">
             <p class="text-sm text-sage-400">Sudah punya akun? 
-                <a href="/login" class="text-sage-600 hover:text-sage-700 font-bold transition-colors duration-300">Masuk di sini</a>
+                <a href="/login" class="text-sage-600 hover:text-sage-700 font-bold transition-all duration-300 ease-out hover:-translate-y-1 inline-flex">Masuk di sini</a>
             </p>
         </div>
     </div>
@@ -121,13 +121,17 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 if(res.ok) {
-                    alert(data.detail || "Pendaftaran sukses! Silakan login.");
-                    window.location.href = '/login';
+                    showToast({ message: data.detail || 'Pendaftaran sukses! Silakan login.', type: 'success' });
+                    window.setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 650);
                 } else {
                     this.errorMsg = data.detail || 'Terjadi kesalahan saat pendaftaran.';
+                    showToast({ message: this.errorMsg, type: 'error' });
                 }
             } catch(err) {
                 this.errorMsg = 'Gagal terhubung ke server.';
+                showToast({ message: this.errorMsg, type: 'error' });
             } finally {
                 this.isLoading = false;
             }

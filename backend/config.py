@@ -118,6 +118,12 @@ class Settings(BaseSettings):
     smtp_password: str = Field(default="")
     alert_recipient_email: str = Field(default="")
 
+    # Cloudinary untuk media Ruang Tenang
+    cloudinary_cloud_name: str = Field(default="")
+    cloudinary_api_key: str = Field(default="")
+    cloudinary_api_secret: str = Field(default="")
+    cloudinary_folder: str = Field(default="biliksantri/ruang-tenang")
+
     # ─── LAPORAN MINGGUAN ─────────────────────────────────────────────────────
     weekly_report_enabled: bool = Field(default=True)
     weekly_report_day: Literal[
@@ -125,6 +131,10 @@ class Settings(BaseSettings):
     ] = Field(default="friday")
 
     # ─── MANAJEMEN DATA & HAPUS AKUN ──────────────────────────────────────────
+    bootstrap_admin_username: str = Field(default="")
+    bootstrap_admin_password: str = Field(default="")
+    bootstrap_admin_display_name: str = Field(default="Admin Utama")
+    allow_public_register: bool = Field(default=False)
     allow_self_delete: bool = Field(default=True)
     soft_delete_grace_period_days: int = Field(default=30)
     deletion_requires_confirmation: bool = Field(default=True)
@@ -134,6 +144,19 @@ class Settings(BaseSettings):
     login_rate_limit: str = Field(default="5/minute")
 
     # ─── VALIDATORS ───────────────────────────────────────────────────────────
+    @field_validator("debug", mode="before")
+    @classmethod
+    def parse_debug_mode(cls, v):
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, str):
+            normalized = v.strip().lower()
+            if normalized in {"1", "true", "yes", "on", "dev", "debug", "development"}:
+                return True
+            if normalized in {"0", "false", "no", "off", "prod", "production", "release"}:
+                return False
+        return v
+
     @field_validator("secret_key")
     @classmethod
     def secret_key_must_be_strong(cls, v: str) -> str:

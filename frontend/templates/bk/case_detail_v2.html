@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+        <button onclick="window.location.href='/bk/inbox'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <i class="ph ph-arrow-left text-xl"></i>
+        </button>
+        <div>
+            <h2 class="text-sm font-bold text-sage-800">Detail Kasus</h2>
+            <p class="text-[11px] text-sage-400" id="case-alias">Memuat...</p>
+        </div>
+    </div>
+    <button onclick="window.location.href='/bk/reports'" class="w-9 h-9 rounded-xl bg-sage-50 flex items-center justify-center text-sage-400 hover:bg-sage-100 hover:text-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-chart-line-up text-lg"></i>
+    </button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 py-5 space-y-5 pb-24" x-data="caseRoom()" x-init="init()">
+    <div class="bg-gradient-to-br from-babyblue-50 to-sage-50/50 border border-babyblue-100/30 rounded-3xl p-5 shadow-soft animate-fade-in-up">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-7 h-7 rounded-xl bg-babyblue-100 text-babyblue-300 flex items-center justify-center">
+                <i class="ph-fill ph-robot text-sm"></i>
+            </div>
+            <span class="text-[11px] font-bold text-babyblue-400 uppercase tracking-wider">Ringkasan AI</span>
+        </div>
+        <p class="text-xs text-sage-500 leading-loose" x-text="detail.context_ai || 'Belum ada konteks AI tambahan.'"></p>
+    </div>
+
+    <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft animate-fade-in-up" style="animation-delay: 0.08s">
+        <div class="flex items-center justify-between gap-3">
+            <h4 class="font-bold text-sage-700">Catatan Internal</h4>
+            <button @click="saveNote()" class="px-4 py-2 rounded-full bg-sage-50 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Simpan</button>
+        </div>
+        <textarea x-model="detail.bk_notes" rows="4" class="mt-3 w-full rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-4 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Catatan internal yang tidak terlihat oleh santri..."></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-2 animate-fade-in-up" style="animation-delay: 0.16s">
+        <template x-for="reply in quickReplies" :key="reply">
+            <button @click="sendQuickReply(reply)" class="px-3 py-2 rounded-full bg-white/80 border border-sage-100/40 text-xs text-sage-500 font-medium transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" x-text="reply"></button>
+        </template>
+    </div>
+
+    <div class="space-y-3 animate-fade-in-up" style="animation-delay: 0.24s">
+        <template x-for="msg in detail.messages" :key="msg.id">
+            <div class="flex w-full" :class="msg.sender === 'bk' ? 'justify-end' : 'justify-start'">
+                <div class="max-w-[82%] px-5 py-3.5 shadow-sm text-xs leading-relaxed"
+                     :class="msg.sender === 'bk' ? 'bg-gradient-to-br from-sage-300 to-sage-400 text-white rounded-3xl rounded-br-lg' : 'bg-white/90 text-sage-600 border border-sage-100/30 rounded-3xl rounded-bl-lg'">
+                    <p class="whitespace-pre-wrap" x-text="msg.content"></p>
+                    <span class="block mt-1.5 text-[9px] opacity-60 text-right" x-text="formatDate(msg.created_at)"></span>
+                </div>
+            </div>
+        </template>
+        <div id="bk-case-anchor"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-4 pb-safe z-20" x-data="{ outgoing: '' }">
+    <div class="flex gap-3 mb-3">
+        <button @click="window.dispatchEvent(new CustomEvent('resolve-case'))" class="flex-1 bg-sage-50 hover:bg-sage-100 text-sage-600 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
+            <i class="ph-fill ph-check-circle text-sage-400"></i>
+            Tandai Selesai
+        </button>
+        <button @click="window.dispatchEvent(new CustomEvent('followup-case'))" class="flex-1 bg-sand-100 hover:bg-sand-200 text-sage-700 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
+            <i class="ph-fill ph-phone-call"></i>
+            Butuh Tindak Lanjut
+        </button>
+    </div>
+    <form @submit.prevent="window.dispatchEvent(new CustomEvent('send-bk-message', { detail: outgoing })); outgoing=''" class="flex items-center gap-2 bg-sage-50/60 rounded-full p-1.5 pl-5 border border-sage-100/30 shadow-soft focus-within:ring-2 ring-sage-300/20 focus-within:bg-white transition-all duration-300">
+        <input type="text" x-model="outgoing" class="flex-1 bg-transparent border-none focus:outline-none text-sm py-2 text-sage-700 placeholder-sage-300" placeholder="Balas santri..." required autocomplete="off">
+        <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white flex items-center justify-center hover:from-sage-500 hover:to-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+            <i class="ph-fill ph-paper-plane-right"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+const sessionId = "{{ session_id }}";
+
+document.addEventListener('alpine:init', () => {
+    Alpine.data('caseRoom', () => ({
+        detail: { context_ai: '', messages: [], bk_notes: '' },
+        ws: null,
+        quickReplies: [
+            'Terima kasih sudah cerita. Saya sedang mendengarkan.',
+            'Boleh ceritakan bagian yang paling berat buatmu saat ini?',
+            'Kalau kamu bersedia, kita bisa susun langkah kecil untuk hari ini.',
+            'Saya ingin pastikan kamu tidak menghadapi ini sendirian.'
+        ],
+
+        async init() {
+            await this.fetchDetail();
+            this.connectSocket();
+            window.addEventListener('send-bk-message', (event) => this.sendMessage(event.detail));
+            window.addEventListener('resolve-case', () => this.updateStatus('closed'));
+            window.addEventListener('followup-case', () => this.updateStatus('escalated'));
+        },
+
+        async fetchDetail() {
+            const res = await fetch('/api/bk/inbox/' + sessionId);
+            if (res.ok) {
+                this.detail = await res.json();
+                const header = document.getElementById('case-alias');
+                if (header) header.textContent = this.detail.santri_alias;
+                this.scrollToBottom();
+            }
+        },
+
+        connectSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+            this.ws = new WebSocket(`${protocol}://${window.location.host}/api/chat/ws/${sessionId}`);
+            this.ws.onmessage = (event) => {
+                const payload = JSON.parse(event.data);
+                this.detail.messages.push(payload);
+                this.scrollToBottom();
+            };
+        },
+
+        sendMessage(text) {
+            if (!text || !text.trim() || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+            this.ws.send(text.trim());
+        },
+
+        sendQuickReply(text) {
+            this.sendMessage(text);
+        },
+
+        async saveNote() {
+            const res = await fetch('/api/bk/inbox/' + sessionId + '/notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ note: this.detail.bk_notes || '' })
+            });
+            showToast({ message: res.ok ? 'Catatan internal disimpan.' : 'Catatan belum berhasil disimpan.', type: res.ok ? 'success' : 'error' });
+        },
+
+        async updateStatus(status) {
+            const res = await fetch('/api/bk/inbox/' + sessionId + '/status', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            showToast({ message: res.ok ? 'Status kasus diperbarui.' : 'Status belum berhasil diperbarui.', type: res.ok ? 'success' : 'error' });
+            if (res.ok && status === 'closed') {
+                window.setTimeout(() => window.location.href = '/bk/inbox', 700);
+            }
+        },
+
+        scrollToBottom() {
+            setTimeout(() => {
+                const anchor = document.getElementById('bk-case-anchor');
+                if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
+        },
+
+        formatDate(iso) {
+            return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+    }));
+});
+</script>
+{% endblock %}

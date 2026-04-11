@@ -15,6 +15,7 @@ class InternalNoteCreate(BaseModel):
 class InboxItem(BaseModel):
     session_id: str
     anonymous_alias: str  # e.g., 'Santri #A3B2'
+    identity_revealed: bool = False
     session_type: str     # 'ai' atau 'human'
     status: str
     created_at: str

@@ -3,7 +3,7 @@
 {% block header %}
 <div class="px-5 pt-10 pb-4 bg-warmwhite/80 backdrop-blur-md sticky top-0 z-10 border-b border-sage-100/20 flex items-center justify-between gap-3 animate-fade-in-down">
     <div class="flex items-center gap-3">
-        <button onclick="window.location.href='/bk/inbox'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300">
+        <button onclick="window.location.href='/bk/inbox'" class="w-10 h-10 rounded-2xl flex items-center justify-center text-sage-500 hover:bg-sage-50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
             <i class="ph ph-arrow-left text-xl"></i>
         </button>
         <div>
@@ -12,7 +12,7 @@
         </div>
     </div>
     <div class="flex items-center gap-2">
-        <button onclick="addNote()" class="w-9 h-9 rounded-xl bg-sage-50 flex items-center justify-center text-sage-400 hover:bg-sage-100 hover:text-sage-600 transition-all duration-300" title="Tambah Catatan">
+        <button onclick="addNote()" class="w-9 h-9 rounded-xl bg-sage-50 flex items-center justify-center text-sage-400 hover:bg-sage-100 hover:text-sage-600 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]" title="Tambah Catatan">
             <i class="ph ph-note-pencil text-lg"></i>
         </button>
     </div>
@@ -30,7 +30,7 @@
             </div>
             <span class="text-[11px] font-bold text-babyblue-400 uppercase tracking-wider">Ringkasan AI</span>
         </div>
-        <p class="text-xs text-sage-500 leading-loose" x-text="detail.context_ai || 'Belum ada riwayat informasi untuk santri ini.'"></p>
+        <p class="text-xs text-sage-500 leading-loose" x-text="detail.context_ai || 'Belum ada riwayat informasi untuk {{ app.user_label|lower }} ini.'"></p>
     </div>
 
     <!-- Chat Transcript -->
@@ -70,12 +70,12 @@
 <div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/20 p-4 pb-safe z-20">
     <div class="flex gap-3">
         <button onclick="resolveCase()" 
-                class="flex-1 bg-sage-50 hover:bg-sage-100 text-sage-600 font-semibold py-3.5 rounded-2xl transition-all duration-300 text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
+                class="flex-1 bg-sage-50 hover:bg-sage-100 text-sage-600 font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 active:scale-[0.98]">
             <i class="ph-fill ph-check-circle text-sage-400"></i>
             Tandai Selesai
         </button>
         <button onclick="window.location.href='/bk/inbox/' + window.location.pathname.split('/').pop()" 
-                class="flex-1 bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-3.5 rounded-2xl transition-all duration-300 text-sm flex items-center justify-center gap-2 shadow-soft active:scale-[0.98]">
+                class="flex-1 bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-3.5 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg text-sm flex items-center justify-center gap-2 shadow-soft active:scale-[0.98]">
             <i class="ph-fill ph-pencil-simple"></i>
             Tulis Jurnal
         </button>
@@ -116,13 +116,15 @@ async function resolveCase() {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ status: 'closed' })
         });
-        alert("Status berhasil diperbarui.");
+        showToast({ message: 'Status berhasil diperbarui.', type: 'success' });
         window.location.href = '/bk/inbox';
-    } catch(e) {}
+    } catch(e) {
+        showToast({ message: 'Status belum berhasil diperbarui.', type: 'error' });
+    }
 }
 
 async function addNote() {
-    const note = prompt("Catatan internal BK untuk sesi ini (Sangat Rahasia):");
+    const note = prompt("Catatan internal {{ app.counselor_label }} untuk sesi ini (Sangat Rahasia):");
     if(!note) return;
     try {
         await fetch('/api/bk/inbox/' + sessionId + '/notes', {
@@ -130,8 +132,10 @@ async function addNote() {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ note: note })
         });
-        alert("Catatan internal berhasil disimpan ke log.");
-    } catch(e) {}
+        showToast({ message: 'Catatan internal berhasil disimpan ke log.', type: 'success' });
+    } catch(e) {
+        showToast({ message: 'Catatan internal belum berhasil disimpan.', type: 'error' });
+    }
 }
 </script>
 {% endblock %}

@@ -37,7 +37,7 @@
                     <input 
                         type="text" 
                         name="username"
-                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft" 
+                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft hover:-translate-y-1 hover:shadow-lg" 
                         placeholder="NIS / Username"
                         required
                     >
@@ -51,7 +51,7 @@
                     <input 
                         type="password" 
                         name="password"
-                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft" 
+                        class="block w-full pl-11 pr-4 py-4 bg-sage-50/60 border border-sage-100/50 rounded-2xl text-sm text-sage-800 placeholder-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-300/30 focus:border-sage-300 focus:bg-white transition-all duration-300 shadow-inner-soft hover:-translate-y-1 hover:shadow-lg" 
                         placeholder="Kata Sandi"
                         required
                     >
@@ -69,7 +69,7 @@
             <!-- Submit -->
             <button 
                 type="submit" 
-                class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 shadow-soft hover:shadow-float active:scale-[0.98] flex justify-center items-center gap-2"
+                class="w-full bg-gradient-to-r from-sage-400 to-sage-500 hover:from-sage-500 hover:to-sage-600 text-white font-semibold py-4 px-4 rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] flex justify-center items-center gap-2"
                 x-bind:class="{ 'opacity-70 cursor-not-allowed': isLoading }"
                 x-bind:disabled="isLoading"
             >
@@ -88,10 +88,9 @@
         
         <!-- Footer Links -->
         <div class="mt-12 text-center border-t border-sage-100/40 pt-6 w-full space-y-3">
-            <p class="text-sm text-sage-400">Belum punya akun? 
-                <a href="/register" class="text-sage-600 hover:text-sage-700 font-bold transition-colors duration-300">Daftar di sini</a>
-            </p>
-            <a href="#" class="block text-xs text-sage-300 hover:text-sage-500 transition-colors duration-300 font-medium">Butuh Bantuan Login?</a>
+            <p class="text-sm text-sage-400">Akun dibuat oleh institusi atau petugas {{ app.counselor_label }}, lalu password awal bisa langsung kamu ganti di halaman profil.</p>
+            <p class="text-xs text-sage-300">Admin, {{ app.counselor_label }}, dan {{ app.user_label|lower }} semua masuk dari halaman login yang sama sesuai role akun masing-masing.</p>
+            <a href="#" onclick="showToast({ message: 'Hubungi admin sekolah atau {{ app.counselor_label }} untuk bantuan login.', type: 'info' }); return false;" class="block text-xs text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 font-medium">Butuh Bantuan Login?</a>
         </div>
     </div>
 </div>
@@ -119,9 +118,11 @@ document.addEventListener('alpine:init', () => {
                 } else {
                     const data = await res.json();
                     this.errorMsg = data.detail || 'NIS/Username atau kata sandi salah.';
+                    showToast({ message: this.errorMsg, type: 'error' });
                 }
             } catch(err) {
                 this.errorMsg = 'Gagal terhubung ke server.';
+                showToast({ message: this.errorMsg, type: 'error' });
             } finally {
                 this.isLoading = false;
             }

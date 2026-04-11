@@ -74,6 +74,7 @@
                         'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
                         'float': 'float 6s ease-in-out infinite',
                         'breathe': 'breathe 4s ease-in-out infinite',
+                        'wave': 'wave 1.1s ease-in-out infinite',
                     },
                     keyframes: {
                         fadeIn: {
@@ -108,6 +109,10 @@
                             '0%, 100%': { transform: 'scale(1)' },
                             '50%': { transform: 'scale(1.03)' },
                         },
+                        wave: {
+                            '0%, 60%, 100%': { transform: 'translateY(0) scale(0.92)', opacity: '0.45' },
+                            '30%': { transform: 'translateY(-4px) scale(1)', opacity: '1' },
+                        },
                     },
                 }
             }
@@ -126,6 +131,8 @@
     <style>
         /* ── Base Feel ── */
         body {
+            --app-primary: {{ app.primary_color }};
+            --app-accent: {{ app.accent_color }};
             background-color: #FAFAF7;
             color: #3b4a3b;
             -webkit-tap-highlight-color: transparent;
@@ -161,10 +168,44 @@
 
         /* ── Smooth page transitions ── */
         [x-cloak] { display: none !important; }
+        .htmx-swap-enter {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        .htmx-swap-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 300ms ease-out, transform 300ms ease-out;
+        }
         
         /* ── Safe area spacing for mobile ── */
         .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0.5rem); }
         .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+        .line-clamp-3,
+        .line-clamp-5 {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 { -webkit-line-clamp: 3; }
+        .line-clamp-5 { -webkit-line-clamp: 5; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .organic-blob,
+            .animate-float,
+            .animate-breathe,
+            .animate-pulse-soft,
+            .animate-wave {
+                animation: none !important;
+            }
+
+            .htmx-swap-enter,
+            .htmx-swap-enter-active {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
     </style>
 
     <script>
@@ -177,9 +218,75 @@
             }
             return originalFetch(resource, config);
         };
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('appShell', () => ({
+                toasts: [],
+                toastCounter: 0,
+
+                init() {
+                    document.body.addEventListener('htmx:afterSwap', (event) => {
+                        this.animateSwap(event.detail.target);
+                    });
+
+                    window.addEventListener('app:toast', (event) => {
+                        this.enqueueToast(event.detail);
+                    });
+                },
+
+                animateSwap(target) {
+                    if (!target || target.id === 'toast-container') return;
+
+                    target.classList.remove('htmx-swap-enter', 'htmx-swap-enter-active');
+                    target.classList.add('htmx-swap-enter');
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            target.classList.add('htmx-swap-enter-active');
+                        });
+                    });
+
+                    window.setTimeout(() => {
+                        target.classList.remove('htmx-swap-enter', 'htmx-swap-enter-active');
+                    }, 320);
+                },
+
+                enqueueToast(detail) {
+                    const config = typeof detail === 'string' ? { message: detail } : (detail || {});
+                    const toast = {
+                        id: ++this.toastCounter,
+                        message: config.message || 'Pembaruan berhasil disimpan.',
+                        type: config.type || 'info',
+                        visible: true,
+                    };
+
+                    this.toasts.push(toast);
+
+                    window.setTimeout(() => {
+                        this.dismissToast(toast.id);
+                    }, config.duration || 2800);
+                },
+
+                dismissToast(id) {
+                    const toast = this.toasts.find((item) => item.id === id);
+                    if (!toast) return;
+
+                    toast.visible = false;
+
+                    window.setTimeout(() => {
+                        this.toasts = this.toasts.filter((item) => item.id !== id);
+                    }, 260);
+                }
+            }));
+        });
+
+        window.showToast = function(detail, type = 'info') {
+            const payload = typeof detail === 'string' ? { message: detail, type } : detail;
+            window.dispatchEvent(new CustomEvent('app:toast', { detail: payload }));
+        };
     </script>
 </head>
-<body class="antialiased min-h-screen flex justify-center bg-[#FAFAF7] md:bg-sage-50/30 overflow-x-hidden">
+<body x-data="appShell()" class="antialiased min-h-screen flex justify-center bg-[#FAFAF7] md:bg-sage-50/30 overflow-x-hidden">
 
     <!-- App Shell — Mobile-first, scales to desktop -->
     <div class="w-full md:max-w-2xl lg:max-w-4xl xl:max-w-6xl bg-warmwhite min-h-screen shadow-float relative flex flex-col overflow-hidden md:rounded-4xl md:my-6 md:h-[94vh] md:min-h-0 md:border md:border-sage-100/40">
@@ -198,7 +305,37 @@
     </div>
 
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none" aria-live="polite">
+        <template x-for="toast in toasts" :key="toast.id">
+            <div
+                x-cloak
+                x-show="toast.visible"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 -translate-y-4 scale-[0.98]"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 -translate-y-3"
+                class="pointer-events-auto overflow-hidden rounded-2xl border shadow-float backdrop-blur-md"
+                :class="toast.type === 'error'
+                    ? 'border-rose-200/70 bg-rose-50/95 text-rose-700'
+                    : toast.type === 'success'
+                        ? 'border-sage-200/70 bg-white/95 text-sage-700'
+                        : 'border-sand-200/70 bg-sand-50/95 text-sage-700'">
+                <div class="flex items-start gap-3 px-4 py-3.5">
+                    <div class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-2xl text-sm"
+                         :class="toast.type === 'error'
+                            ? 'bg-rose-100 text-rose-500'
+                            : toast.type === 'success'
+                                ? 'bg-sage-100 text-sage-500'
+                                : 'bg-sand-100 text-sage-500'">
+                        <span x-text="toast.type === 'error' ? '!' : toast.type === 'success' ? 'OK' : 'i'"></span>
+                    </div>
+                    <div class="flex-1 text-sm leading-relaxed" x-text="toast.message"></div>
+                </div>
+            </div>
+        </template>
+    </div>
 
 </body>
 </html>

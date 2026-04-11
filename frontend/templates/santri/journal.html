@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block header %}
+<div class="px-6 pt-10 pb-4 sticky top-0 z-10 bg-warmwhite/80 backdrop-blur-md border-b border-sage-100/20 flex items-center gap-4">
+    <button onclick="window.location.href='/santri/dashboard'" class="w-10 h-10 rounded-2xl bg-sage-50 flex items-center justify-center text-sage-500 hover:bg-sage-100 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-arrow-left text-xl"></i>
+    </button>
+    <div>
+        <h2 class="text-lg font-bold text-sage-800">Jurnal Pribadi</h2>
+        <p class="text-xs text-sage-400">Ruang refleksi yang hanya milikmu</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 pb-28 space-y-5" x-data="journalPage()" x-init="init()">
+    <div class="bg-gradient-to-br from-sage-300 via-sage-400 to-sage-500 rounded-3xl p-6 text-white shadow-float animate-fade-in-up">
+        <p class="text-xs uppercase tracking-[0.25em] text-sage-100 font-semibold">Private Space</p>
+        <h3 class="text-2xl font-extrabold mt-2">Tulis apa yang belum sempat terucap.</h3>
+        <p class="text-sm text-white/85 mt-3 leading-loose">Tulisanmu terenkripsi. Kamu bisa meninjau, memperbarui, atau menghapusnya kapan saja.</p>
+    </div>
+
+    <div class="bg-white/90 border border-sage-100/40 rounded-3xl shadow-soft p-5 animate-fade-in-up" style="animation-delay: 0.08s">
+        <textarea x-model="draft" rows="7" class="w-full rounded-2xl border border-sage-100/50 bg-sage-50/60 px-4 py-4 text-sm text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-300/30" placeholder="Mulai menulis perasaan, rasa syukur, atau hal yang ingin kamu lepaskan..."></textarea>
+        <div class="mt-3 flex items-center justify-between gap-3">
+            <p class="text-xs text-sage-400">Maksimal 5000 karakter.</p>
+            <div class="flex gap-2">
+                <button x-show="editingId" @click="resetDraft()" class="px-4 py-2 rounded-full bg-sand-100/70 text-sage-600 text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">Batal Edit</button>
+                <button @click="saveEntry()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-sage-400 to-sage-500 text-white text-xs font-semibold transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                    <span x-text="editingId ? 'Simpan Perubahan' : 'Tambah Jurnal'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-3 animate-fade-in-up" style="animation-delay: 0.16s">
+        <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sage-700">Riwayat Tulisanmu</h4>
+            <span class="text-xs text-sage-400" x-text="entries.length + ' entri'"></span>
+        </div>
+
+        <template x-if="entries.length === 0">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-8 text-center text-sage-400">
+                <i class="ph ph-book-open text-3xl block mb-3"></i>
+                <p class="text-sm font-medium">Belum ada jurnal.</p>
+            </div>
+        </template>
+
+        <template x-for="entry in entries" :key="entry.id">
+            <div class="bg-white/80 border border-sage-100/30 rounded-3xl p-5 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex-1">
+                        <p class="text-[11px] uppercase tracking-[0.22em] text-sage-300 font-semibold" x-text="formatDate(entry.created_at)"></p>
+                        <p class="text-sm text-sage-700 mt-3 leading-loose whitespace-pre-wrap line-clamp-5" x-text="entry.content"></p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button @click="startEdit(entry)" class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                            <i class="ph ph-pencil-simple"></i>
+                        </button>
+                        <button @click="removeEntry(entry.id)" class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('journalPage', () => ({
+        entries: [],
+        draft: '',
+        editingId: null,
+
+        async init() {
+            await this.fetchEntries();
+        },
+
+        async fetchEntries() {
+            const res = await fetch('/api/journal');
+            if (res.ok) {
+                this.entries = await res.json();
+            }
+        },
+
+        startEdit(entry) {
+            this.editingId = entry.id;
+            this.draft = entry.content;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        resetDraft() {
+            this.editingId = null;
+            this.draft = '';
+        },
+
+        async saveEntry() {
+            if (!this.draft.trim()) {
+                showToast({ message: 'Isi jurnal tidak boleh kosong.', type: 'info' });
+                return;
+            }
+            const method = this.editingId ? 'PUT' : 'POST';
+            const url = this.editingId ? `/api/journal/${this.editingId}` : '/api/journal';
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: this.draft.trim() })
+            });
+            if (res.ok) {
+                showToast({ message: this.editingId ? 'Jurnal diperbarui.' : 'Jurnal tersimpan.', type: 'success' });
+                this.resetDraft();
+                await this.fetchEntries();
+            } else {
+                showToast({ message: 'Jurnal belum berhasil disimpan.', type: 'error' });
+            }
+        },
+
+        async removeEntry(id) {
+            if (!confirm('Hapus jurnal ini?')) return;
+            const res = await fetch(`/api/journal/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast({ message: 'Jurnal dihapus.', type: 'success' });
+                await this.fetchEntries();
+            } else {
+                showToast({ message: 'Jurnal belum berhasil dihapus.', type: 'error' });
+            }
+        },
+
+        formatDate(iso) {
+            return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+    }));
+});
+</script>
+{% endblock %}
+
+{% block bottom_nav %}
+<div class="absolute bottom-0 w-full bg-white/80 backdrop-blur-md border-t border-sage-100/30 px-6 py-4 flex justify-around items-center z-20 pb-safe">
+    <a href="/santri/dashboard" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-house text-2xl"></i>
+        <span class="text-[10px] font-medium">Beranda</span>
+    </a>
+    <a href="/santri/journal" class="flex flex-col items-center gap-1.5 text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph-fill ph-book-open text-2xl"></i>
+        <span class="text-[10px] font-semibold">Jurnal</span>
+    </a>
+    <a href="/santri/profile" class="flex flex-col items-center gap-1.5 text-sage-300 hover:text-sage-500 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98]">
+        <i class="ph ph-user text-2xl"></i>
+        <span class="text-[10px] font-medium">Profil</span>
+    </a>
+</div>
+{% endblock %}
