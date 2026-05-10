@@ -29,7 +29,11 @@ router = APIRouter(prefix="/api/auth", tags=["Auth"])
 # ─── Auth Endpoints ──────────────────────────────────────────────────────────
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-async def register(user_data: UserCreate):
+@limiter.limit(settings.register_rate_limit)
+async def register(
+    request: Request,
+    user_data: UserCreate
+):
     """
     Endpoint untuk membuat akun santri atau BK baru.
     Username harus unik. Password akan di-hash. Display Name akan dienkripsi.

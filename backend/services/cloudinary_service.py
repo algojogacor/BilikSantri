@@ -53,10 +53,18 @@ async def upload_relax_media(file: UploadFile) -> dict:
 
     filename = file.filename or "media"
     extension = Path(filename).suffix.lower()
+    content_type = file.content_type or ""
+
     if extension not in ALLOWED_MEDIA_EXTENSIONS:
         raise HTTPException(
             status_code=400,
             detail="Format file belum didukung. Gunakan JPG, PNG, WEBP, GIF, AVIF, MP3, WAV, M4A, AAC, OGG, FLAC, MP4, WEBM, MOV, M4V, atau OGV.",
+        )
+
+    if not (content_type.startswith("image/") or content_type.startswith("audio/") or content_type.startswith("video/")):
+        raise HTTPException(
+            status_code=400,
+            detail="MIME type file tidak diizinkan. Hanya gambar, audio, dan video yang diperbolehkan.",
         )
 
     content = await file.read()

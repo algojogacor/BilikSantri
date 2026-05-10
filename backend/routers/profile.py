@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from backend.config import settings
 from backend.database import AuditAction, db, write_audit_log
-from backend.dependencies import get_current_user, require_role_santri
+from backend.dependencies import get_current_user, require_role_santri, limiter
 from backend.models.user import ChangePasswordRequest
 from backend.services.deletion_service import soft_delete_user_account
 from backend.utils.jwt_handler import get_password_hash, verify_password
@@ -38,9 +38,10 @@ async def delete_own_account(
 
 
 @router.post("/profile/change-password")
+@limiter.limit(settings.password_change_rate_limit)
 async def change_own_password(
-    payload: ChangePasswordRequest,
     request: Request,
+    payload: ChangePasswordRequest,
     current_user: Annotated[dict, Depends(get_current_user)],
 ):
     if not verify_password(payload.current_password, current_user["password_hash"]):
